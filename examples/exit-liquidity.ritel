@@ -1,0 +1,6 @@
+// A 2x headline. Two radically different entries.
+bag t = tape $EXIT [1 SOL, +900%, -80%];
+bag last = quote(t, 2);
+scan i in [0, 1] {
+  shill("Entry", quote(t, i), "PnL", last - quote(t, i));
+}

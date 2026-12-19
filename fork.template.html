@@ -1,0 +1,134 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ritel / Fork</title>
+<style>
+*{box-sizing:border-box}body{background:#121516;color:#f1f2e9;margin:0;font:16px/1.45 system-ui,sans-serif;--green:#c5fa78;--dim:#b7c2bd;--edge:#37413f}main{max-width:850px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.row,nav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header{border-bottom:1px solid var(--edge);padding-bottom:16px;font:bold 25px monospace}em,code{color:var(--green)}small,footer,p{color:var(--dim)}h1{font-size:clamp(30px,5vw,49px);line-height:1.06;letter-spacing:-.05em;margin:26px 0 10px}p{margin:8px 0 14px}button,input,select{background:#262f2e;border:1px solid #45514f;color:inherit;font:600 14px system-ui;padding:10px 12px;border-radius:10px;min-height:44px}button,select,summary{cursor:pointer}button:hover{border-color:var(--green)}:focus-visible{outline:3px solid #c4a5ff;outline-offset:3px}button:disabled{opacity:.6;cursor:default}
+section{background:#1a2020;padding:clamp(12px,3vw,22px);margin:16px 0;border:1px solid var(--edge);border-radius:18px}#seed{width:76px;font:16px monospace}#chart{width:100%;display:block;max-height:250px;margin:6px auto}label,.tiny,pre,code,#rule,#trail{font-family:ui-monospace,monospace}label,.tiny{font-size:14px}#trail{color:#e4dfd4;font-size:14px}nav{margin:12px 0}nav button{flex:1;padding:9px 6px}button[aria-pressed=true]{color:var(--green);border-color:var(--green)}#rule{width:100%;font-size:16px;background:#101514;color:#d6b8ff;margin:10px 0}#lock{width:100%;background:var(--green);color:#16200e;font-size:16px;margin-top:12px}#error{color:#ffb995}#error:empty{display:none}summary{color:#d6b8ff;padding:8px 0}pre{overflow-wrap:anywhere;white-space:pre-wrap;max-height:400px;overflow:auto;font-size:13px;background:#101514;padding:14px;border-radius:10px}table{border-collapse:collapse;width:100%;font:14px monospace;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:10px 1px;border-bottom:1px solid var(--edge)}td:first-child,th:first-child{text-align:left}th{font:13px system-ui;color:var(--dim)}h2{letter-spacing:-.03em;margin:0;font-size:22px}footer{font-size:13px;margin:20px 0}#receipt{user-select:all}#results .row button{flex:1}#results{scroll-margin-top:8px}
+@media(max-width:420px){main{padding-top:12px}nav button{font-size:13px}table{font-size:12px}th{font-size:12px}#trail{font-size:12px}#results .row button{font-size:13px;padding:9px 6px}}
+</style>
+<main><header><span>ritel<em>_</em> / fork</span></header>
+<h1 id=title></h1><p id=intro></p>
+<section>
+<div class=row><label>R22-<input id=seed value=5203 maxlength=4 inputmode=numeric aria-label="4 digits"></label><button id=newSeed></button></div>
+<svg id=chart viewBox="0 0 360 164" role=img aria-labelledby=trail></svg>
+<div id=trail></div>
+</section>
+<section>
+<h2 id=choose></h2>
+<nav><button id=p0></button><button id=p1></button><button id=p2></button></nav>
+<label for=rule id=label></label><input id=rule maxlength=120 value="dd >= 2500" spellcheck=false autocapitalize=off autocomplete=off>
+<small id=explanation></small>
+<details><summary id=help></summary><p id=syntax></p><code>price &lt; prev &amp;&amp; dd &gt;= 1500</code></details>
+<button id=lock></button><p id=error role=alert></p>
+</section>
+<section hidden id=results aria-live=polite>
+<h2 id=head></h2>
+<table><thead><tr><th id=branch></th><th id=when></th><th id=mine></th><th>HODL</th></tr></thead><tbody id=rows></tbody></table>
+<p id=lesson></p><small id=unit></small>
+<details><summary id=full></summary><pre id=source></pre></details>
+<div class=row><button id=save></button><button id=copy></button></div>
+<pre id=receipt hidden></pre><small id=notice role=status></small>
+</section>
+<footer id=foot></footer></main>
+<script>
+/*LANG*/
+const game=Challenge(Ritel),el=k=>document.getElementById(k)
+const colors=['#cbfb7c','#ffa67d','#c6abff'],presets=['dd >= 2500','price >= 3 SOL','rekt']
+let result=null
+
+const amount=(n,signed=false)=>(signed&&n>0n?'+':'')+(Number(n)/1e9).toFixed(4).replace(/0{1,2}$/,'').replace('.','.')
+function labels(){
+
+ document.documentElement.lang='en'
+ const strings={
+ title:'One chart. Three endings.',
+ intro:'You bought 1 $RITEL for 1 SOL. Starting at step 3, when do you sell? Lock one rule before revealing three possible futures.',
+ newSeed:'New chart',choose:'When do you sell?',p0:'25% dip',p1:'3× price',p2:'Hold',
+ label:'Ritel rule · editable',help:'Write your own rule',
+ syntax:'price = current price, prev = previous price, entry = purchase price, peak = highest price, step = current step, dd = drawdown in basis points. Use && for “and”, || for “or”. This example sells on a down step at least 15% below the peak.',
+ head:'Profit / loss in SOL',branch:'Path',when:'Exit step',mine:'Your rule',
+ unit:'Rounded to four decimal places. HODL sells at the last step. Circles mark exits on the chart.',
+ full:'View executed program',save:'Save .ritel',copy:'Copy results',
+ foot:'Fictional prices with no fees or slippage. Matching R22 codes replay the same paths. This is local practice with no enforcement against retries. No wallet or transactions.'
+ }
+ for(const [k,v] of Object.entries(strings)) el(k).textContent=v
+ render()
+}
+function draw(values,rows){
+ const scale=Math.max(...(rows?rows.flatMap(r=>r.tape):values).map(Number))
+ const xy=(n,i)=>[12+52*i,139-119*Number(n)/scale]
+ const line=(arr,start,color)=>'<polyline fill="none" stroke="'+color+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" points="'+arr.map((n,i)=>xy(n,start+i).join(',')).join(' ')+'"/>'
+ let html='<path d="M12 20H324 M12 80H324 M12 139H324 M168 12V145" stroke="#43504b" stroke-dasharray="3 4"/>'+line(values,0,'#f6f2dc')
+ html+='<g font-family="monospace" font-size="12" fill="#b7c2bd"><text x="10" y="158">0</text><text x="164" y="158">3</text><text x="319" y="158">6</text></g>'
+ if(!rows)html+='<text x="247" y="85" text-anchor="middle" fill="#c5fa78" font-size="23" font-family="monospace">? ? ?</text>'
+ else {
+  const ends=rows.map((r,i)=>({i,y:xy(r.tape[6],6)[1]})).sort((a,b)=>a.y-b.y)
+  ends[1].y=Math.max(ends[0].y+15,ends[1].y)
+  ends[2].y=Math.max(ends[1].y+15,ends[2].y)
+  if(ends[2].y>142){ends[2].y=142;ends[1].y=Math.min(127,ends[1].y);ends[0].y=Math.min(ends[1].y-15,ends[0].y)}
+  rows.forEach((r,i)=>{html+=line(r.tape.slice(3),3,colors[i])})
+  rows.forEach((r,i)=>{
+   const [x,y]=xy(r.tape[r.step],r.step)
+   const ty=ends.find(e=>e.i===i).y
+   html+='<circle cx="'+x+'" cy="'+y+'" r="'+(8-i*2)+'" stroke="'+colors[i]+'" stroke-width="2" fill="none"/><path d="M324 '+xy(r.tape[6],6)[1]+' L338 '+ty+'" stroke="'+colors[i]+'"/><text x="342" y="'+(ty+4)+'" fill="'+colors[i]+'" font-family="monospace" font-weight="bold">'+r.name+'</text>'
+  })
+ }
+ el('chart').innerHTML=html
+ el('trail').textContent=values.map(n=>amount(n)).join(' → ')+' SOL'
+}
+function render(){
+ const frozen=!!result
+ el('error').textContent=''
+ el('notice').textContent=''
+ el('receipt').hidden=true
+ el('results').hidden=!frozen
+ for(const k of ['seed','rule','p0','p1','p2'])el(k).disabled=frozen
+ el('lock').textContent=frozen?'Retry this chart':'Lock & reveal all three'
+ const preset=presets.indexOf(el('rule').value.trim())
+ presets.forEach((_,i)=>el('p'+i).setAttribute('aria-pressed',String(i===preset)))
+ el('explanation').textContent=[
+ 'Sell when price is at least 25% below the peak. 2500 basis points = 25%.',
+ 'Sell at the first price of at least 3 SOL.',
+ 'rekt means false. The rule never fires, so sell at the end.'
+ ][preset]||'Sell at the first matching step or at the end.'
+ if(!/^[0-9]{4}$/.test(el('seed').value)){
+  el('chart').innerHTML='';el('trail').textContent='Enter 4 digits.';return
+ }
+ draw(game.preview(el('seed').value),result?.rows)
+ if(!result)return
+ el('source').textContent=result.source
+ el('rows').innerHTML=result.rows.map((r,i)=>'<tr><td style="color:'+colors[i]+'">'+r.name+'</td><td>'+r.step+'</td><td>'+amount(r.net,true)+'</td><td>'+amount(r.hold,true)+'</td></tr>').join('')
+ const better=result.rows.filter(r=>r.net>r.hold).map(r=>r.name).join(', ')
+ const worse=result.rows.filter(r=>r.net<r.hold).map(r=>r.name).join(', ')
+ el('lesson').textContent=(!better&&!worse?'Your results match HODL on every path.':
+ (better?'Your rule beat HODL on '+better+'. ':'')+(worse?'Holding won on '+worse+'.':''))
+}
+for(let i=0;i<3;i++)el('p'+i).onclick=()=>{el('rule').value=presets[i];render()}
+el('rule').oninput=el('seed').oninput=render
+
+el('newSeed').onclick=()=>{
+ result=null;el('seed').value=String(((Number(el('seed').value)||0)+1+Math.floor(Math.random()*9999))%10000).padStart(4,'0').slice(-4);render()
+}
+el('lock').onclick=()=>{
+ if(result){result=null;render();return}
+ try{
+  result=game.play(el('seed').value,el('rule').value.trim())
+  render()
+ }catch(e){
+  result=null
+  el('error').textContent=e.message==='CODE'?'Enter 4 digits.':'Use one true/false condition, e.g. dd >= 2500'
+ }
+}
+el('save').onclick=()=>{
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([result.source],{type:'text/plain'}))
+ link.download='R22-'+result.seed+'.ritel';link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),10000)
+}
+el('copy').onclick=async()=>{
+ const text=['ritel_ / R22-'+result.seed,result.rule,'PnL in SOL · rule vs HODL',...result.rows.map(r=>r.name+'  '+amount(r.net,true)+' vs '+amount(r.hold,true)),'Fictional replay · no fees'].join('\n')
+ el('receipt').textContent=text;el('receipt').hidden=false
+ try{await navigator.clipboard.writeText(text);el('notice').textContent='Results copied.'}
+ catch{el('notice').textContent='Long-press to copy.'}
+}
+
+labels()
+</script></html>

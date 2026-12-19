@@ -1,0 +1,9 @@
+bag wallet = portfolio(5 SOL);
+bag bought = buy(wallet, 100 $RITEL, 0.02 SOL);
+bag sold = sell(bought, 40 $RITEL, 0.04 SOL);
+bag now = mark(sold, $RITEL, 0.01 SOL);
+shill("Remaining", holdings(now, $RITEL));
+shill("Cash", cash(now));
+shill("Realized", realized(now));
+shill("Unrealized", unrealized(now));
+shill("Total", pnlTotal(now));

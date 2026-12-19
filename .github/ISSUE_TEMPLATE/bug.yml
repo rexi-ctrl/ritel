@@ -1,0 +1,26 @@
+name: Reproducible bug
+description: Show the smallest program or offline action that failed.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic inputs. Keep secrets and personal wallet details out of the report.
+  - type: input
+    id: version
+    attributes:
+      label: Ritel version, Node or browser version and OS
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Ritel source or reproduction steps
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed output
+    validations:
+      required: true

@@ -1,0 +1,12 @@
+cook fib(n) {
+  bullish n < 2 {
+    send n;
+  }
+  send fib(n - 1) + fib(n - 2);
+}
+
+bag i = 0;
+grind i < 10 {
+  shill(i, fib(i));
+  i = i + 1;
+}

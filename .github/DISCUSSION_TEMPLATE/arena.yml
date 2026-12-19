@@ -1,0 +1,19 @@
+title: "[Arena] R22-"
+body:
+  - type: markdown
+    attributes:
+      value: Friendly offline challenge. No prizes, promotions or wallet connections.
+  - type: input
+    id: seed
+    attributes:
+      label: Four-digit R22 chart code
+      placeholder: "5203"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What behavior should the rule test?
+      description: Post the rule in a reply after both players have chosen.
+    validations:
+      required: true

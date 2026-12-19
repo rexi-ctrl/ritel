@@ -1,0 +1,17 @@
+// One chart. Three possible endings.
+bag gm = tape $RITEL [1 SOL, +100%, -10%];
+bag rug = fork gm [-30%, -100%];
+bag comeback = fork gm [-30%, +200%];
+bag moon = fork gm [+50%, +40%];
+
+cook exitPrice(t) {
+  replay t {
+    dip 25% => send price;
+    close => send price;
+  }
+}
+
+scan path in [rug, comeback, moon] {
+  shill("Rule", exitPrice(path) - 1 SOL,
+        "Hold", quote(path, ticks(path)-1) - 1 SOL);
+}

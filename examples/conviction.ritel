@@ -1,0 +1,4 @@
+// The wallet has one SOL.
+bag wallet = portfolio(1 SOL);
+// The group chat has other plans.
+buy(wallet, 1000 $RITEL, 1 SOL);

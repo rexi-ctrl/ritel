@@ -1,0 +1,196 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ritel_ / Language playground</title>
+<style>
+*{box-sizing:border-box}body{background:#101114;color:#efeff3;margin:0;font:15px system-ui}main{max-width:1150px;margin:auto;padding:4vw}header,nav,aside{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header{border-bottom:1px solid #38393e;padding-bottom:15px}strong{font:bold 32px monospace;letter-spacing:-2px}i,pre{color:#bafb77}small,footer{color:#afafbc;font:13px monospace}h1{font-size:clamp(28px,4vw,46px);letter-spacing:-.05em;margin:24px 0 14px}button,select{font:bold 14px monospace;color:inherit;background:#282a31;padding:12px;border:0;border-radius:8px;cursor:pointer}#run{background:#bafb77;color:#14151a}section{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin:14px 0}article{background:#191a20;border:1px solid #34363e;min-width:0;border-radius:12px;overflow:hidden}aside{background:#24252b;padding:12px 15px;font:13px monospace}textarea,pre{width:100%;font:15px/1.55 monospace;margin:0;padding:14px;overflow:auto;tab-size:2}textarea{color:#dac8ff;background:transparent;resize:vertical;border:none;height:490px}pre{max-height:490px;white-space:pre-wrap;overflow-wrap:anywhere}details{line-height:1.7;margin:16px 0}summary{cursor:pointer;color:#dac8ff}footer{line-height:1.6}@media(max-width:760px){section{grid-template-columns:1fr}textarea{height:315px;font-size:16px}button,select{padding:10px}pre{max-height:260px}header small{font-size:11px}}
+figure{margin:14px;border-bottom:1px solid #41424b;padding-bottom:12px;font:13px/1.6 monospace}figcaption{color:#cdb5ff}svg,input{width:100%;display:block}input{accent-color:#bafb77;margin:8px 0 12px}#readout{overflow-wrap:anywhere}button:focus-visible{outline:2px solid #bafb77}
+body{background:radial-gradient(ellipse at 92% 0%,#26223c,transparent 48%),#0e1013;min-height:100vh}
+button:hover,select:hover{box-shadow:inset 0 0 0 1px #bafb77}
+aside button{padding:5px 8px;font-size:12px;background:#343640}
+#code{display:block;line-height:1.65;tab-size:2;caret-color:#c4ff6d}
+nav>div{display:flex;gap:6px}article aside{min-height:48px}
+summary{font-weight:600}details{border:1px solid #33343b;background:#191a20;padding:10px 14px;border-radius:12px}
+kbd,code{color:#bafb77}
+@media(max-width:760px){nav>div{width:100%}nav>div button{flex:1}nav select{font-size:13px;max-width:55%}#code{height:310px}h1{margin-top:16px}main{padding:14px}aside{padding:8px 10px}pre{font-size:14px}}
+#address{font:14px monospace;color:white;background:#101114;border:1px solid #484950;border-radius:8px;padding:12px;margin:6px 0}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#panel{font-size:14px}#rpcstatus{overflow-wrap:anywhere;color:#bafb77}button:disabled{opacity:.45}
+
+.editor{position:relative}
+#ink,#code{font:15px/1.65 monospace;white-space:pre;tab-size:2;padding:14px;letter-spacing:normal;overflow-wrap:normal}
+#ink{position:absolute;inset:0;overflow:hidden;max-height:none;pointer-events:none;color:#e8ebee}
+#code{position:relative;overflow:auto}
+.editor.painted #code{color:transparent;caret-color:#bafb77}
+#code::selection{background:#62469eaa;color:white}
+.ink-amount{color:#ffcb85}.ink-symbol,.ink-string{color:#bafb77}.ink-comment{color:#a0acba}.ink-call{color:#80dce2}.ink-keyword{color:#c7abff}
+@media(max-width:760px){#ink,#code{font-size:16px}nav>div{flex-wrap:wrap}nav select{max-width:100%}}
+@media(forced-colors:active){#ink{display:none}.editor.painted #code{color:CanvasText}}
+</style>
+<main><header><strong>ritel<i>_</i></strong><small>v5.0.3 / LANGUAGE LAB</small></header>
+<h1>gm, trenches<i>.</i></h1>
+<nav><select id=pick aria-label="Example"><option value=gallery>Gallery vs Wallet</option><option value=conviction>Conviction · E201</option><option value=proof-of-regret>Proof of Regret</option><option value=one-more-candle>One More Candle</option><option value=group-chat>Group Chat</option><option value=round-trip>Round Trip</option><option value=rent-money>Rent Money</option><option value=exit-liquidity>Exit Liquidity</option><option value=diamond-hands>Diamond Hands</option><option value=hall-of-shame>Hall of Shame</option><option value=regret>Screenshot</option><option value=portfolio>Portfolio</option><option value=metrics>Metrics</option><option value=chain>Mint supply</option><option value=slot>Solana slot</option><option value=fork>Fork</option><option value=duel>Duel</option><option value=trenches>Trenches</option><option value=gm>Hello world</option><option value=airdrop>Airdrop</option><option value=fibonacci>Fibonacci</option></select><select id=engine aria-label="Execution engine"><option value=vm>VM · RVM1</option><option value=tree>Interpreter</option></select>
+<div><button id=ast>AST</button> <button id=byte>Bytecode</button> <button id=run>▶ Run</button><button id=stop disabled>Stop</button></div></nav>
+<details id=panel><summary>Solana · public data</summary>
+<p>Load the local demo for simulated data. Run reads only the loaded snapshot. Fetch mainnet sends the public mint address to Solana RPC. Leave the address blank to fetch only the slot. Never enter a private key or recovery phrase.</p>
+<label for=address>Public mint address (optional)</label>
+<input id=address type=text maxlength=44 spellcheck=false autocomplete=off placeholder="Leave blank for getSlot">
+<div class=tools><button id=demo>Local demo</button><button id=fetchrpc>Fetch mainnet</button><button id=exportjson>Save JSON</button><button id=clear>Clear data</button></div>
+<label for=importjson>Open local JSON snapshot</label><input id=importjson type=file accept=".json,application/json">
+<p id=rpcstatus role=status>No data loaded.</p>
+</details>
+<section><article><aside><span id=file></span><span><button id=reset>Reset</button> <button id=save>Save</button></span></aside><div class=editor id=layer><pre id=ink aria-hidden=true></pre><textarea wrap=off aria-label="Ritel code" autocapitalize=off autocomplete=off spellcheck=false id=code></textarea></div></article>
+<article><aside id=status></aside><figure id=chart hidden>
+<figcaption id=caption></figcaption>
+<svg viewBox="0 0 320 116" role="img" aria-label="Simulated price chart"><path d="M8 10H312 M8 58H312 M8 106H312" stroke="#36373e" stroke-dasharray="3 4"/><polyline id=curve stroke="#c5a6ff" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle id=dot r="4" fill="#bafb77"/></svg>
+<input id=cursor type=range min=0 step=1 aria-label="Choose price step">
+<div id=readout></div></figure><pre id=out aria-live=polite></pre></article></section>
+<details><summary>Quick tour</summary>
+Choose Gallery vs Wallet. Change <code>-30%</code> to <code>-10%</code> and press Run. When does the first 25% dip fire? Drag the chart slider to see the active events. Each run starts fresh. Reset restores the original example. Save downloads your draft.</details>
+<details><summary>Portfolio and statistics</summary>
+<code>buy(w, 10 $RITEL, 0.1 SOL)</code> returns a new portfolio. Assign it back to w to keep the change. Try <code>equity(w)</code> for total value, <code>maxDD(chart)</code> for drawdown in basis points and <code>sma(chart, 3)</code> for the last three prices averaged.</details>
+<details><summary>Ritel glossary</summary>tape stores price changes. replay triggers rules at new highs (ath), drawdowns (dip) and upward crossings (reclaim). bag declares a variable. cook defines a function and send returns a value. bullish and bearish select branches. scan walks a list. grind loops while its condition is based (true). rekt means false. shill prints a value. AST shows the parsed program.</details>
+<footer>Ctrl + Enter runs your program. Save before closing. Only Fetch mainnet makes a network request.</footer></main>
+<script>
+/*LANG*/
+/*JOBS*/
+/*INK*/
+const samples=/*SAMPLES*/{}
+const el=id=>document.getElementById(id)
+const original={...samples}
+let key
+let snapshot=null
+function draw(trace) {
+  if(!trace) return
+  const {symbol,frames}=trace
+  const values=frames.map(f=>BigInt(f.price))
+  const lo=values.reduce((a,b)=>a<b?a:b),hi=values.reduce((a,b)=>a>b?a:b)
+  const coords=values.map((v,i)=>[8+304*i/(values.length-1||1),hi===lo?58:106-Number((v-lo)*9600n/(hi-lo))/100])
+  el('chart').hidden=false
+  el('caption').textContent=symbol+' / LAST REPLAY'
+  el('curve').setAttribute('points',coords.map(c=>c.join(',')).join(' '))
+  const slider=el('cursor')
+  slider.max=values.length-1
+  slider.value=slider.max
+  slider.oninput=()=>{
+    const i=Number(slider.value),n=values[i]
+    el('dot').setAttribute('cx',coords[i][0])
+    el('dot').setAttribute('cy',coords[i][1])
+    const price=String(n/1000000000n)+'.'+String(n%1000000000n).padStart(9,'0').replace(/0{1,7}$/,'')
+    el('readout').textContent='#'+i+' · '+price+' SOL · '+(frames[i].events.join(', ')||'—')
+  }
+  slider.oninput()
+}
+function paint(){
+  const input=el('code'),ink=el('ink')
+  ink.innerHTML=RitelInk.html(input.value)+'\n'
+  el('layer').setAttribute('class','editor painted')
+  ink.style.width=input.clientWidth+'px'
+  ink.style.height=input.clientHeight+'px'
+  ink.scrollLeft=input.scrollLeft
+  ink.scrollTop=input.scrollTop
+}
+el('code').onscroll=()=>{
+  el('ink').scrollTop=el('code').scrollTop
+  el('ink').scrollLeft=el('code').scrollLeft
+}
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(paint).observe(el('code'))
+function runCode(ast=false) {
+  paint()
+  el('chart').hidden=true
+  el('status').textContent='RUNNING'
+  el('out').textContent=''
+  const mode=ast==='byte'?'byte':ast?'ast':el('engine').value||'vm'
+  editorJob.run({source:el('code').value,snapshot,mode},({result,error})=>{
+    el('status').textContent=error?'ERROR':mode==='byte'?'RVM1':mode==='ast'?'AST':'OUTPUT · '+mode.toUpperCase()
+    el('out').style.color=error?'#ff9989':'#bafb77'
+    el('out').textContent=error||result.output||'(no output)'
+    if(result?.trace)draw(result.trace)
+  })
+}
+el('pick').onchange=()=>{
+  if(key) samples[key]=el('code').value
+  key=el('pick').value
+  if(key==='chain'||key==='slot') el('panel').open=true
+  el('file').textContent=key+'.ritel'
+  el('code').value=samples[key]
+  runCode()
+}
+el('engine').onchange=()=>runCode()
+el('byte').onclick=()=>runCode('byte')
+el('reset').onclick=()=>{
+  const prior=el('code').value
+  if(prior!==original[key] && !confirm('Restore the original example? Your edits to this example will be lost.')) return
+  el('code').value=original[key]
+  runCode()
+}
+el('code').oninput=()=>{
+  paint()
+  editorJob.stop()
+  el('status').textContent='EDITED · Press Run'
+  el('chart').hidden=true
+  el('out').textContent=''
+}
+el('run').onclick=()=>runCode()
+el('ast').onclick=()=>runCode(true)
+el('save').onclick=()=>{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([el('code').value],{type:'text/plain'}))
+  a.download=key+'.ritel'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+el('code').onkeydown=e=>{if(e.ctrlKey&&e.key==='Enter')runCode()}
+
+const fixture=/*FIXTURE*/{}
+let sequence=0
+function loaded(data,label){
+  snapshot=data?SolanaRead.validate(data):null
+  el('rpcstatus').textContent=label+(snapshot?' · slot '+snapshot.slot+' · '+(snapshot.mint||'no mint'):'')
+  el('exportjson').disabled=!snapshot
+  el('code').oninput()
+  el('status').textContent='DATA CHANGED · Press Run'
+}
+el('demo').onclick=()=>{
+  sequence++
+  loaded(fixture,'DEMO · simulated values')
+  if(key!=='chain'){ el('pick').value='chain';el('pick').onchange() }
+  else runCode()
+}
+el('clear').onclick=()=>{
+  sequence++
+  el('address').value=''
+  el('importjson').value=''
+  loaded(null,'Data cleared')
+}
+async function loadData(task,label) {
+  const seq=++sequence
+  loaded(null,'Loading…')
+  try {
+    const data=await task()
+    if(seq===sequence) {
+      loaded(data,label+' · press Run')
+      if(key==='chain'&&!snapshot.mint) {
+        el('pick').value='slot'
+        el('pick').onchange()
+      }
+    }
+  } catch(e) {
+    if(seq===sequence) loaded(null,'Failed · '+e.message+' · try the demo or import JSON')
+  }
+}
+el('fetchrpc').onclick=()=>loadData(()=>SolanaRead.read(el('address').value.trim()),'Mainnet · finalized')
+el('importjson').onchange=()=>{
+  const f=el('importjson').files[0]
+  if(f) loadData(async()=>{
+    if(f.size>16384) throw Error('16 KB limit')
+    return JSON.parse(await f.text())
+  },'Local file · origin unverified')
+}
+el('exportjson').disabled=true
+el('exportjson').onclick=()=>{
+  if(!snapshot)return
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}))
+  a.download='ritel-slot-'+snapshot.slot+'.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+el('pick').onchange()
+</script></html>

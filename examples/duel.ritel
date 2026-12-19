@@ -1,0 +1,15 @@
+// Two exits on the same path, one token each.
+cook settle(chart, early) {
+  replay chart {
+    dip 25% => {
+      bullish early { send price - entry; }
+    }
+    close => send price - entry;
+  }
+}
+
+bag run = tape $RITEL [
+  1 SOL, +200%, -30%, -50%, -100%
+];
+shill("Exit on dip", settle(run, based));
+shill("Hold to close", settle(run, rekt));

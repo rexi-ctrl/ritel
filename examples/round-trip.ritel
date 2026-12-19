@@ -1,0 +1,5 @@
+// Two 50% moves. Surely they cancel out?
+bag path = tape $ROUND [1 SOL, +50%, -50%];
+replay path {
+  close => shill("Round trip", price, "Return in bps", roiBps(entry, price));
+}

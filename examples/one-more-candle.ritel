@@ -1,0 +1,8 @@
+// "One more candle" is a recursive strategy.
+bag chart = tape $RITEL [1 SOL, +300%, -25%, -50%, -100%];
+cook wait(t, i) {
+  bullish i == ticks(t) - 1 { send quote(t, i); }
+  shill("One more candle.", quote(t, i));
+  send wait(t, i + 1);
+}
+shill("Good morning.", wait(chart, 1));

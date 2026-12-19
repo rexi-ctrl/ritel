@@ -1,0 +1,20 @@
+name: Language proposal
+description: Suggest a change with runnable examples and tradeoffs.
+title: "[RFC] "
+body:
+  - type: textarea
+    id: usecase
+    attributes:
+      label: Which program is hard to write today?
+    validations:
+      required: true
+  - type: textarea
+    id: syntax
+    attributes:
+      label: Proposed syntax and expected result
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Compatibility, edge cases and tests

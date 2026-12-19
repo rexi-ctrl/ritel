@@ -1,0 +1,40 @@
+{
+  "name": "ritel-lang",
+  "version": "5.0.3",
+  "private": true,
+  "description": "A programming language for replaying fictional Solana token paths. Local-first CLI and offline strategy labs.",
+  "main": "src/ritel.js",
+  "bin": {
+    "ritel": "bin/ritel.js"
+  },
+  "scripts": {
+    "test": "node tests/repl.js && node tests/runner.js && node tests/chain.js && node tests/parity.js && node tests/errors.js && node tests/library.js && node tests/test.js && node tests/replay.js && node build.js && node tests/ui.js && node tests/start.js && node tests/fork.js && node tests/club.js && node tests/rito.js && node tests/cli.js && node tests/docs.js && node tests/data-policy.js && node tests/release.js",
+    "build": "node build.js",
+    "test:package": "node scripts/check-package.js",
+    "verify": "npm test && npm run test:package"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "bin",
+    "src",
+    "examples",
+    "README.md",
+    "GUIDE.md",
+    "SOLANA.md",
+    "docs",
+    "mascot",
+    "*.md",
+    "Ritel-*.html",
+    "scripts",
+    "tests",
+    "build.js",
+    "*.template.html",
+    "LICENSE",
+    "data/markets.json",
+    "data/SOURCES.md",
+    "fixtures/demo.json"
+  ],
+  "license": "MIT"
+}

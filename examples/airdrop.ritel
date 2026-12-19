@@ -1,0 +1,9 @@
+// Split the balance and keep the remaining lamports.
+cook distribute(pool, holders) {
+  bag share = pool / holders;
+  shill("Per holder", share);
+  send pool - share * holders;
+}
+
+bag dust = distribute(1 SOL, 3);
+shill("Remaining", dust);

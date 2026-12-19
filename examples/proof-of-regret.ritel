@@ -1,0 +1,8 @@
+bag run = tape $RITEL [1 SOL, +900%, -95%];
+bag gone = devLeft(run);
+bag exit = ticks(gone) - 1;
+
+shill("Best step", peakStep(gone));
+shill("Proof of Regret", regret(gone, exit));
+shill("Hopium", hopium(gone, exit), "bps");
+shill(roast(gone, exit));

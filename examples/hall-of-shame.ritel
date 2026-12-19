@@ -1,0 +1,12 @@
+bag pre = tape $RITEL [1 SOL, +50%, -20%];
+bag a = fork pre [+200%, -60%];
+bag b = devLeft(pre);
+bag c = fork pre [-75%, +900%];
+
+bag worst = 0 SOL;
+scan t in [a, b, c] {
+  bag gap = regret(t, ticks(t)-1);
+  bullish gap > worst { worst = gap; }
+  shill(gap, roast(t, ticks(t)-1));
+}
+shill("Largest gap", worst);

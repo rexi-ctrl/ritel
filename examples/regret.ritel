@@ -1,0 +1,10 @@
+bag t = tape $RITEL [
+  1 SOL, +900%, -100%
+];
+
+replay t {
+  ath =>
+    shill("Screenshot:", price);
+  close =>
+    shill("Wallet:    ", price);
+}

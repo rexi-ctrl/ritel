@@ -1,0 +1,13 @@
+title: "[Show and tell] "
+body:
+  - type: textarea
+    id: code
+    attributes:
+      label: Your program
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What surprised you about the output?

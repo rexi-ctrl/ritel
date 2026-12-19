@@ -1,0 +1,290 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>ritel_ / club</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5f5eb;background:#0f1313;--g:#c2f681;--p:#d0abff;--m:#afbbb6;--edge:#36403e;font:16px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:20px clamp(14px,4vw,40px) 42px}header,.row,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;justify-content:space-between}.actions{justify-content:start;margin-top:12px}header{margin-bottom:19px}header b{font:800 30px monospace;letter-spacing:-2px}header i,em,a,code{color:var(--g)}em{font-style:normal}small,p,footer,figcaption{color:var(--m)}p{margin:7px 0 14px}.tag,pre,code,.stat b,kbd{font-family:ui-monospace,monospace}.tag{font-size:12px;letter-spacing:1px;color:var(--g)}nav{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding-bottom:17px;border-bottom:1px solid var(--edge)}button,select,input,textarea{border:1px solid #45504e;background:#262e2c;color:inherit;font:600 14px system-ui;min-height:45px;border-radius:10px;padding:10px 13px;max-width:100%}button,select,summary{cursor:pointer}button:hover{border-color:var(--g)}button:disabled{opacity:.44;cursor:default}button.active,.primary{background:var(--g);color:#11210c;border-color:var(--g)}:focus-visible{outline:3px solid var(--p);outline-offset:3px}h1{margin:22px 0 8px;font-size:clamp(31px,5vw,51px);letter-spacing:-.055em;line-height:1.08}h2{font-size:21px;margin:0 0 10px;letter-spacing:-.03em}.panel,details{border:1px solid var(--edge);border-radius:16px;padding:clamp(14px,2.5vw,22px);background:#19201f;margin:13px 0;min-width:0}.pair,.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair>.panel{margin:0}.stats{grid-template-columns:repeat(auto-fit,minmax(126px,1fr));margin:12px 0}.stat{background:#101514;border:1px solid var(--edge);padding:13px;border-radius:12px;min-width:0}.stat b{display:block;font-size:clamp(17px,2.5vw,24px);letter-spacing:-.04em;color:var(--g);overflow-wrap:anywhere}.stat small{font-size:12px}label{display:block;font-size:14px;margin-top:7px}input,textarea{font:16px monospace;width:100%;background:#101514;color:#e2ccff}input[type=range]{padding:0;accent-color:var(--g)}textarea{min-height:165px;resize:vertical;line-height:1.55}select{font-size:14px}#seed{max-width:88px}#threshold{max-width:86px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:330px;overflow:auto;background:#101514;color:#d4edc5;border-radius:10px;padding:14px}summary{color:var(--p)}table{width:100%;text-align:right;font:14px monospace;border-collapse:collapse}td,th{border-bottom:1px solid var(--edge);padding:10px 2px}td:first-child,th:first-child{text-align:left}th{font:13px system-ui;color:var(--m)}figure{margin:10px 0}svg{display:block;width:100%;max-height:260px}figcaption{font-size:13px;overflow-wrap:anywhere}footer{margin-top:25px;font-size:13px}#message{color:#ffbc9d;overflow-wrap:anywhere}#message:empty{display:none}.purple{color:var(--p)}.bar{height:9px;background:#36413d;border-radius:6px;overflow:hidden;margin:6px 0 15px}.bar div{background:var(--g);height:100%}canvas{display:block;max-width:100%;width:420px;margin:10px auto;border-radius:14px}#view{overflow-wrap:anywhere}#view a{display:inline-block;padding-right:15px}#view button{overflow-wrap:anywhere}#notice{color:var(--g)}@media(max-width:730px){nav{grid-template-columns:repeat(3,1fr)}nav button{padding:8px 3px;font-size:13px}.pair{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}table{font-size:12px}th{font-size:12px}.actions button{flex:auto}main{padding-top:13px}.panel{padding:13px}header b{font-size:26px}header{margin-bottom:10px}.stat{padding:10px}h1{margin-top:16px}}
+</style>
+<main><header><b>ritel<i>_</i> <span class=tag>CLUB / 5.0.3</span></b></header><nav id=tabs></nav><div id=view></div><p id=message role=alert></p><small id=notice role=status></small><footer id=footer></footer></main>
+<script>
+/*LANG*/
+/*JOBS*/
+const markets=/*MARKETS*/[]
+const C=Club(Ritel,Challenge,markets)
+const $=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+let tab=0
+
+const fmt=(v,d=2)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:d})
+const signed=(v,d=3)=>(v>0?'+':'')+fmt(v,d)
+const pct=v=>signed(v*100,2)+'%'
+const date=ts=>new Date(ts*1000).toISOString().slice(0,19).replace('T',' ')
+const stat=(label,value)=>'<div class=stat><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>'
+const btn=(id,label,main=false)=>'<button id="'+id+'" class="'+(main?'primary':'')+'">'+esc(label)+'</button>'
+const intro=(title,text)=>'<h1>'+title+'</h1><p>'+text+'</p>'
+function save(name,text,type='text/plain'){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+const msg=s=>$('message').textContent=s
+function chart(lines,note,markers=[],full=0){
+ const palette=['#c2f681','#d0abff','#ffab7d']
+ const flat=lines.flat(),lo=Math.min(...flat),hi=Math.max(...flat)
+ const x=i=>14+472*i/Math.max(1,(full||lines[0].length)-1)
+ const y=v=>hi===lo?90:152-122*(v-lo)/(hi-lo)
+ let html='<figure><svg viewBox="0 0 500 176" role="img" aria-label="'+esc(note)+'"><path d="M14 30H486 M14 91H486 M14 152H486" stroke="#42504b" stroke-dasharray="3 5"/>'
+ lines.forEach((s,i)=>{html+='<polyline fill="none" stroke="'+palette[i]+'" stroke-width="2.5" stroke-linejoin="round" points="'+s.map((n,j)=>x(j)+','+y(n)).join(' ')+'"/>'})
+ markers.forEach(([i,j,label],k)=>{const X=x(i),Y=y(lines[j][i]);html+='<circle cx="'+X+'" cy="'+Y+'" r="5" fill="'+palette[k%3]+'" stroke="#101514" stroke-width="2"/><text fill="#f3f3ef" font-family="monospace" font-size="14" x="'+Math.min(445,Math.max(18,X-5))+'" y="'+(Y-10)+'">'+esc(label)+'</text>'})
+ return html+'</svg><figcaption>'+esc(note)+'</figcaption></figure>'
+}
+const storageKey='ritel-club-3'
+let state={log:[],done:[]},persistent=true
+try{const s=JSON.parse(localStorage.getItem(storageKey));if(s&&Array.isArray(s.log)&&Array.isArray(s.done)){state.log=s.log.filter(r=>r&&['arena','time'].includes(r.mode)&&[r.at,r.last,r.ret,r.hold].every(Number.isFinite)&&r.last>0&&r.at>=0&&r.at<=r.last).slice(-300);state.done=[...new Set(s.done.filter(i=>Number.isInteger(i)&&i>=0&&i<8))]}}catch{persistent=false}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{persistent=false}footer()}
+function footer(){
+ $('footer').innerHTML='Hobby project • no transactions, fees or slippage. '+(persistent?'History saved in this browser.':'Storage unavailable. Session only.')+'<div class=actions>'+btn('clearData','Clear local progress')+'</div>'
+ $('clearData').onclick=()=>{if(confirm('Clear history and Academy progress here?')){state={log:[],done:[]};loadId++;archiveData=null;markets.length=3;market=0;start=0;end=markets[0].rows.length-1;arena.result=null;arena.locked=false;round=null;persist();render()}}
+}
+function record(entries){state.log.push(...entries);state.log=state.log.slice(-300);persist()}
+const tabs=['Arena','Graveyard','Time Machine','DNA','Wrapped','Academy']
+function render(){
+ editorJob.stop()
+ msg('');$('notice').textContent=''
+
+ $('tabs').innerHTML=tabs.map((v,i)=>'<button id="tab'+i+'" class="'+(tab===i?'active':'')+'" aria-pressed="'+(tab===i)+'">'+v+'</button>').join('')
+ tabs.forEach((_,i)=>$('tab'+i).onclick=()=>{tab=i;render()})
+ ;[arenaView,graveView,timeView,dnaView,wrapView,academyView][tab]()
+ footer()
+}
+
+const arena={seed:'5203',a:'dd >= 2500',b:'price >= 3 SOL',locked:false,result:null}
+function arenaView(){
+ const v=arena,r=v.result
+ const presets=['dd >= 2500','price >= 3 SOL','price < prev && dd >= 1500','rekt']
+ const pick=(side,title)=>'<div class=panel><h2>'+title+'</h2><select aria-label="Preset '+side+'" id="preset'+side+'"><option value="">'+'Choose preset'+'</option>'+presets.map((q,i)=>'<option value="'+i+'">'+['25% dip','3× price','15% dip & red','HODL'][i]+'</option>').join('')+'</select><label>'+'Sell rule'+'<input autocapitalize=off maxlength=120 spellcheck=false id="'+side+'" value="'+esc(v[side])+'"></label></div>'
+ const opening=/^\d{4}$/.test(v.seed)?Challenge(Ritel).preview(v.seed).map(amount=>Number(amount)/1e9):[]
+ $('view').innerHTML=intro('Two rules. Three endings.','Local duel for two people or two of your ideas. One fictional token costs 1 SOL per path. Win more paths to win the match.')+
+ '<section class=panel><div class=row><label>R22- <input id=seed inputmode=numeric maxlength=4 value="'+esc(v.seed)+'"></label>'+btn('fresh','New chart')+'</div><div id=plot></div></section>'+
+ (r?'':v.locked?'<p>'+'A is locked. Pass the phone to B or choose an opponent.'+'</p>'+pick('b','Player B'):pick('a','Player A · you'))+
+ (r?'': '<small>'+'Starting at step 3, sell on the first match. dd 2500 = 25% below peak. rekt = hold until the end.'+'</small>')+
+ '<div class=actions>'+btn('fight',r?'Rematch':v.locked?'Reveal results':'Lock A',true)+(v.locked&&!r?btn('cancel','Cancel'):'')+'</div><div id=duel></div>'
+ if(!r){
+  const box=document.createElement('details')
+  box.innerHTML='<summary>'+'Play across two phones'+'</summary><p>'+'Share the four chart digits. Each player locks A on their own phone. Exchange the codes below and paste the other code as your opponent. Codes contain readable rules.'+'</p>'+
+   (v.locked?'<label>'+'Your code'+'<input id=myCode readonly></label><label>'+'Opponent code'+'<input id=theirCode maxlength=150 autocapitalize=off spellcheck=false></label><div class=actions>'+btn('importCode','Use as B')+'</div><small id=inviteMsg role=status></small>':'')
+  $('view').appendChild(box)
+  if(v.locked){
+   $('myCode').value='R22-'+v.seed+'|'+v.a
+   $('myCode').onclick=()=>$('myCode').select()
+   $('importCode').onclick=()=>{
+    const input=$('theirCode').value.trim(),prefix='R22-'+v.seed+'|'
+    try{
+     if(!input.startsWith(prefix)) throw Error('SEED')
+     const rule=input.slice(prefix.length)
+     Challenge(Ritel).play(v.seed,rule)
+     v.b=$('b').value=rule;$('presetb').value=''
+     $('inviteMsg').textContent='B loaded. Tap Reveal results.'
+    }catch(e){$('inviteMsg').textContent='Check chart digits and opponent rule.'}
+   }
+  }
+ }
+ const draw=()=>{
+  const data=Challenge(Ritel).preview(v.seed).map(p=>Number(p)/1e9)
+  $('plot').innerHTML=r?chart(r.rows.map(z=>z.series),'Path A green · B violet · C orange / SOL'):chart([data],data.map(n=>fmt(n,4)).join(' → ')+' SOL    /    ?   ?   ?',[[3,0,'#3']],7)
+ }
+ if(opening.length)draw()
+ $('seed').disabled=v.locked||!!r
+ $('seed').oninput=()=>{v.seed=$('seed').value;if(/^\d{4}$/.test(v.seed))draw();else $('plot').textContent='Enter four digits'}
+ $('fresh').onclick=()=>{Object.assign(v,{seed:String(Math.floor(Math.random()*10000)).padStart(4,'0'),locked:false,result:null});render()}
+ if(!r){
+  const k=v.locked?'b':'a'
+  $(k).oninput=()=>{v[k]=$(k).value}
+  $('preset'+k).onchange=()=>{const i=$('preset'+k).value;if(i!=='')$(k).value=v[k]=presets[i]}
+  if(v.locked)$('cancel').onclick=()=>{v.locked=false;render()}
+ }
+ $('fight').onclick=()=>{
+  try{
+   if(r){v.locked=false;v.result=null}
+   else if(!v.locked){Challenge(Ritel).play(v.seed,v.a);v.locked=true}
+   else {
+    v.result=C.duel(v.seed,v.a,v.b)
+    record(v.result.rows.map(z=>({mode:'arena',at:z.steps[0]-3,last:3,ret:z.net[0],hold:z.hold})))
+   }
+   render()
+  }catch(e){msg(e.message==='CODE'?'Enter four digits.':'Check the rule. Example: dd >= 2500')}
+ }
+ if(!r)return
+ const winner=r.winner===0?'Tie':(r.winner>0?'A':'B')+' wins'
+ const text=['ritel_ Arena · R22-'+v.seed,winner+' · '+r.wins.join('–'),'A: '+v.a,'B: '+v.b,...r.rows.map(z=>z.name+' | '+signed(z.net[0],5)+' vs '+signed(z.net[1],5)+' SOL'),'Simulation / no fees'].join('\n')
+ $('duel').innerHTML='<section class=panel><h2>'+winner+' · '+r.wins.join('–')+'</h2><p>A · <code>'+esc(v.a)+'</code><br>B · <code>'+esc(v.b)+'</code></p><table><tr><th>'+'Path'+'</th><th>A / SOL</th><th>B / SOL</th><th>HODL</th></tr>'+r.rows.map(z=>'<tr><td>'+z.name+'</td><td>'+signed(z.net[0],5)+'</td><td>'+signed(z.net[1],5)+'</td><td>'+signed(z.hold,5)+'</td></tr>').join('')+'</table><details><summary>'+'When did they sell?'+'</summary>'+r.rows.map(z=>'<p>'+'Path '+z.name+' · A #'+z.steps[0]+' / B #'+z.steps[1]+'<br><small>'+z.series.map(x=>fmt(x,4)).join(' → ')+' SOL</small></p>').join('')+'</details><div class=stats>'+stat('Σ A · SOL',signed(r.totals[0],5))+stat('Σ B · SOL',signed(r.totals[1],5))+'</div><small>'+'PnL across three separate runs. One point per path won, zero for ties.'+'</small><div class=actions>'+btn('receipt','Receipt .txt')+btn('saveA','A.ritel')+btn('saveB','B.ritel')+'</div></section>'
+ $('receipt').onclick=()=>save('R22-'+v.seed+'.txt',text)
+ ;['A','B'].forEach((s,i)=>$('save'+s).onclick=()=>save('R22-'+v.seed+'-'+s+'.ritel',r.programs[i]))
+}
+let archiveData=null,asset=0,metric='cap',loadId=0
+function importPanel(){
+ const body=$('imports')
+ body.innerHTML='<h2>'+'Local data'+'</h2><label>'+'Open a USDT price CSV or Ritel-History-NC.json'+'<input type=file accept=".csv,.json" id=localfile></label>'+
+ '<small>'+'2–1200 CSV rows. Header close_utc,close_usdt. Use data you have permission to use. No uploads.'+'</small>'+
+ '<div id=loadMessage role=status></div><div id=cm></div>'+
+ (markets.length>3||archiveData?btn('unload','Clear local files'):'')
+ if($('unload')) $('unload').onclick=()=>{loadId++;markets.length=3;archiveData=null;market=0;start=0;end=markets[0].rows.length-1;round=null;render()}
+ $('localfile').onchange=async e=>{
+   const f=e.target.files[0],id=++loadId
+   if(!f)return
+   try{
+     if(f.size>400000)throw Error()
+     const text=await f.text()
+     if(id!==loadId||tab!==1)return
+     if(/\.json$/i.test(f.name)){
+       archiveData=LocalSeries.archive(text)
+       asset=0;metric='cap'
+     }else{
+       const local=LocalSeries.csv(text)
+       markets[3]=local
+       market=3;start=0;end=local.rows.length-1;round=null
+     }
+     render()
+     if(archiveData&&/\.json$/i.test(f.name))$('cm').scrollIntoView({block:'start'})
+   }catch{
+     if($('loadMessage'))$('loadMessage').textContent='Check the Ritel file or ascending UTC CSV with up to 8 decimal places.'
+   }
+ }
+ if(!archiveData)return
+ const item=archiveData[asset],series=item[metric],d=C.metrics(series)
+ const title=metric==='cap'?'Estimated market cap':'USD reference rate'
+ const display=i=>date(series[i][0]).slice(0,10)
+ $('cm').innerHTML='<div class=actions>'+archiveData.map((obj,i)=>'<button id="asset'+i+'" class="'+(asset===i?'active':'')+'">'+obj.symbol+'</button>').join('')+'</div>'+
+ '<div class=actions>'+btn('cap','Market cap',metric==='cap')+btn('usd','Price',metric==='usd')+'</div><h2>'+item.symbol+' · '+title+'</h2>'+
+ chart([series.map(x=>x[1])],display(0)+' → '+display(series.length-1)+' · '+series.length+' '+'observations',[[d.peak,0,'P'],[d.trough,0,'D']])+
+ '<div class=stats>'+stat('Max DD',pct(-d.dd))+stat('P · USD',fmt(series[d.peak][1],12))+stat('D · USD',fmt(series[d.trough][1],12))+'</div>'+
+ '<label id=cmdate></label><input id=cmindex type=range min=0 max="'+(series.length-1)+'" value="0" aria-label="History">'+
+ '<p>'+'Separate history viewer. Excluded from trading results. Missing observations are skipped.'+'</p>'+
+ '<small><a target=_blank rel=noopener href="https://github.com/coinmetrics/data/blob/master/csv/'+item.symbol.toLowerCase()+'.csv">Coin Metrics, Inc.</a><a target=_blank rel=noopener href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>'+'Selected columns, rounded values. Noncommercial use only.'+'</small>'
+ $('cmindex').oninput=()=>{const i=+$('cmindex').value;$('cmdate').textContent=display(i)+' · '+fmt(series[i][1],12)+' USD'}
+ $('cmindex').oninput()
+ archiveData.forEach((obj,i)=>$('asset'+i).onclick=()=>{asset=i;importPanel()})
+ for(const mode of ['cap','usd'])$(mode).onclick=()=>{metric=mode;importPanel()}
+}
+let market=0,start=0,end=markets[0].rows.length-1,dd=25
+function graveView(){
+ const m=markets[market],rows=m.rows
+ $('view').innerHTML=intro('Graveyard','Three fictional scenarios for practice. Load local files to study history.')+
+ '<section class=panel id=imports></section>'+
+ '<div class=actions>'+markets.map((x,i)=>'<button id="m'+i+'" class="'+(market===i?'active':'')+'">'+x.symbol+'</button>').join('')+'</div>'+
+ '<section class=panel><div class=row><h2>'+m.symbol+' / USDT</h2><span class=tag>'+m.venue+' · '+m.interval+' · UTC</span></div><p>'+(market===3?'User CSV. Exports include imported values.':'SIMULATION · fictional dates and prices.')+'</p>'+
+ '<div id=history></div><label><span id=candleLabel></span><input type=range id=candle min=0 value=0></label><div class=actions>'+btn('entry','Start here')+btn('peakStart','Start at archive peak')+'</div><div class=pair><label><span id=fromLabel></span><input type=range id=from min=0 max="'+(rows.length-2)+'" value="'+start+'"></label><label><span id=toLabel></span><input type=range id=to min=1 max="'+(rows.length-1)+'" value="'+end+'"></label></div><div class=row><label>'+'Drop from peak (%)'+' <input type=number id=threshold step=1 min=1 max=100 value="'+dd+'"></label>'+btn('full','Full range')+'</div><div id=stats></div><div class=actions>'+btn('csv','CSV')+btn('exportRule','Backtest .ritel')+btn('jump','Replay selection',true)+'</div></section>'
+ importPanel()
+ markets.forEach((m,i)=>$('m'+i).onclick=()=>{market=i;start=0;end=m.rows.length-1;render()})
+ function refresh(){
+  const s=C.backtest(m,start,end,dd),r=s.rows
+  $('fromLabel').textContent='Start '+date(r[0][0])
+  $('toLabel').textContent='End '+date(r.at(-1)[0])
+  $('history').innerHTML=chart([r.map(x=>x[1]/1e8)],r.length+' '+'closes · peak P / trough D',[[s.peak,0,'P'],[s.trough,0,'D']])+
+    '<div class=stats>'+stat('Max DD',pct(-s.dd))+stat('P · USDT',fmt(r[s.peak][1]/1e8,8))+stat('D · USDT',fmt(r[s.trough][1]/1e8,8))+'</div><small>P '+date(r[s.peak][0])+' → D '+date(r[s.trough][0])+' UTC</small>'
+  const cursor=$('candle')
+  cursor.min=start;cursor.max=end;cursor.value=Math.min(end,Math.max(start,Number(cursor.value)))
+  cursor.oninput=()=>{
+   const i=Number(cursor.value)
+   $('candleLabel').textContent='#'+i+' · '+date(rows[i][0])+' · '+fmt(rows[i][1]/1e8,8)+' USDT'
+   $('entry').disabled=i>=end
+  }
+  cursor.oninput()
+  $('stats').innerHTML='<div class=stats>'+stat('Rule',pct(s.net))+stat('HODL',pct(s.hold))+'</div><p>'+(s.signal===null?'No signal before the end.':'Signal at '+date(r[s.signal][0])+'. Sell at the next close '+date(r[s.i][0])+' UTC.')+'</p><small>'+'Enter at the first close. All prices are closes, excluding intraday highs and lows.'+'</small>'
+  $('csv').onclick=()=>save(m.symbol+'.csv','close_utc,close_usdt\n'+r.map(x=>new Date(x[0]*1000).toISOString()+','+(x[1]/1e8).toFixed(8)).join('\n'),'text/csv')
+  $('exportRule').onclick=()=>save(m.symbol+'.ritel',s.src)
+ }
+ $('entry').onclick=()=>{start=+$('candle').value;render()}
+ $('peakStart').onclick=()=>{start=Math.min(rows.length-2,C.metrics(rows).top);end=rows.length-1;render()}
+ $('from').oninput=()=>{start=Math.min(+$('from').value,end-1);$('from').value=start;refresh()}
+ $('to').oninput=()=>{end=Math.max(+$('to').value,start+1);$('to').value=end;refresh()}
+ $('threshold').onchange=()=>{dd=Math.max(1,Math.min(100,Math.round(+$('threshold').value||25)));$('threshold').value=dd;refresh()}
+ $('full').onclick=()=>{start=0;end=m.rows.length-1;render()}
+ $('jump').onclick=()=>{tab=2;round={index:market,offset:start,size:end-start+1,step:0,chosen:null,known:true};render()}
+ refresh()
+}
+let round=null
+function randomRound(){
+ const index=Math.floor(Math.random()*3),size=24
+ return {index,offset:Math.floor(Math.random()*(markets[index].rows.length-size+1)),size,step:0,chosen:null,known:false}
+}
+function timeView(){
+ if(!round)round=randomRound()
+ const r=round,done=r.chosen!==null,m=markets[r.index],last=r.size-1
+ const series=C.hidden(r.index,r.offset,r.size,done?last:r.step)
+ const note=done||r.known?m.symbol+' / USDT · '+m.venue+' · '+m.interval+' · '+date(m.rows[r.offset][0])+' UTC':'Synthetic simulation · identity hidden'
+ $('view').innerHTML=intro('Time Machine','Start at index 100. Hold to reveal one more close. Sell locks the decision at the next close.')+
+ '<section class=panel><span class=tag>'+note+'</span>'+chart([series],'Index relative to entry',done?[[r.chosen,0,'EXIT']]:[[r.step,0,'NOW']],r.size)+
+ '<div class=stats>'+stat('Step',(done?last:r.step)+' / '+last)+stat('Index',fmt(series.at(-1)))+'</div>'+
+ (done?'<div class=stats>'+stat('Your return',pct(series[r.chosen]/100-1))+stat('HODL',pct(series.at(-1)/100-1))+'</div><p>'+'Exited at '+date(m.rows[r.offset+r.chosen][0])+' UTC · '+fmt(m.rows[r.offset+r.chosen][1]/1e8,8)+' USDT</p><small>'+'Period end '+date(m.rows[r.offset+last][0])+' UTC</small>':'')+
+ '<div class=actions>'+(done?'':btn('step','Hold +1',true)+btn('exit','Sell next')+btn('hodl','Hold to end'))+btn('next','Shuffle 24 bars')+'</div></section>'
+ function finish(i){
+  if(r.chosen!==null)return
+  r.chosen=i
+  const all=C.hidden(r.index,r.offset,r.size,last)
+  record([{mode:'time',at:i,last,ret:all[i]/100-1,hold:all[last]/100-1}])
+  render()
+ }
+ if(!done){
+  $('step').onclick=()=>{r.step++;if(r.step===last)finish(last);else render()}
+  $('exit').onclick=()=>finish(r.step+1)
+  $('hodl').onclick=()=>finish(last)
+ }
+ $('next').onclick=()=>{round=randomRound();render()}
+}
+function dnaView(){
+ const p=C.profile(state.log)
+ const label={pending:'Collect 3 outcomes',holder:'Diamond Hands',runner:'Quick Exit',flex:'Switch Player'}[p.style]
+ const bar=(name,n)=>'<div class=row><span>'+name+'</span><b>'+n+' / '+p.n+'</b></div><div class=bar><div style="width:'+100*n/(p.n||1)+'%"></div></div>'
+ $('view').innerHTML=intro('Ritel DNA','Play style comes from your local simulation history. No wallet tracking or personality testing.')+
+ '<section class=panel><span class=tag>PLAY STYLE</span><h2>'+label+'</h2>'+bar('Early exits',p.early)+bar('Beat HODL',p.better)+bar('Trailed HODL',p.worse)+bar('Positive outcomes',p.positive)+'<p>'+'Each duel records 3 paths for player A. Time Machine records one completed round. Up to 300 latest outcomes.'+'</p><small>'+'Minimum 3 results. Early exits ≤25% mean Diamond Hands, ≥75% Quick Exit, otherwise Switch Player.'+'</small><div class=actions>'+btn('goArena','Arena')+btn('goWrap','Wrapped')+'</div></section>'
+ $('goArena').onclick=()=>{tab=0;render()};$('goWrap').onclick=()=>{tab=4;render()}
+}
+function wrapView(){
+ const p=C.profile(state.log),n=state.done.length
+ const rows=[['Simulated outcomes',p.n],['Beat HODL',p.better],['Early exits',p.early],['Academy',n+' / 8']]
+ $('view').innerHTML=intro('Wrapped','Your local recap includes retries. Save a vertical card to share yourself.')+'<canvas id=card width=1080 height=1350 role=img aria-label="'+rows.map(x=>x.join(' ')).join(', ')+'"></canvas><div class=actions>'+btn('png','Save PNG',true)+btn('txt','Text version')+'</div>'
+ const canvas=$('card'),ctx=canvas.getContext('2d')
+ const draw=(s,x,y,size,color)=>{ctx.fillStyle=color;ctx.font='bold '+size+'px monospace';ctx.fillText(s,x,y,940)}
+ const lime='#c2f681',purple='#d0abff',white='#f5f5eb'
+ ctx.fillStyle='#101615';ctx.fillRect(0,0,1080,1350)
+ draw('ritel_',68,130,88,lime);draw('WRAPPED / 04',690,115,39,purple)
+ draw('Decision log',68,280,86,white)
+ draw('LOCAL SIMULATION',72,355,35,purple)
+ const recent=state.log.slice(-24)
+ for(let i=0;i<24;i++){const d=recent[i];ctx.fillStyle=!d?'#283530':d.ret>d.hold+1e-9?lime:d.ret<d.hold-1e-9?'#ff996f':purple;ctx.fillRect(72+39*i,425,29,100)}
+ draw('Last 24 vs HODL  green +  violet =  orange −',72,585,30,white)
+ rows.forEach(([key,v],i)=>{draw(key,72,730+i*133,48,white);draw(String(v),808,730+i*133,55,lime)})
+ draw('Up to 300 results  /  No real profit',72,1280,33,purple)
+ $('png').onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='Ritel-Wrapped.png';a.click()}
+ $('txt').onclick=()=>save('Wrapped.txt','ritel_ / '+'Local simulation'+'\n'+rows.map(x=>x.join(' ')).join('\n'))
+}
+let lesson=0
+const drafts=C.lessons.map(x=>x[0])
+function academyView(){
+ const goals=[
+ 'Print gm with shill. Put text inside double quotes.',
+ 'Keep n = 3. Print twice its value with *.',
+ 'Change the token quantity to reach 2 SOL at 0.5 SOL per token.',
+ 'Read the last price. Indexing starts at zero.',
+ 'Print the step number when a 25% dip occurs. Replace open.',
+ 'Use fork to drop the price from 2 SOL to 0.5 SOL.',
+ 'Measure the maximum drawdown with maxDD in basis points.',
+ 'Use buy to purchase 4 $RITEL at 0.5 SOL per token. Assign the new portfolio to w before printing cash(w).']
+ const [initial,example,target]=C.lessons[lesson]
+ $('view').innerHTML=intro('Academy','Learn by editing small programs.')+
+ '<div class=row><select id=pick aria-label="Lesson">'+C.lessons.map((x,i)=>'<option value="'+i+'">'+(state.done.includes(i)?'✓ ':'')+(i+1)+' · '+x[3]+'</option>').join('')+'</select><strong id=score>'+state.done.length+' / 8</strong></div>'+
+ '<section class=panel><h2>'+goals[lesson]+'</h2><p>Target → <code>'+target+'</code></p><textarea id=editor aria-label="Ritel" spellcheck=false autocapitalize=off></textarea><div class=actions>'+btn('run','Run test',true)+'<button id=stop disabled>Stop</button>'+btn('reset','Reset')+btn('save','↓ .ritel')+btn('nextLesson','Next')+'</div><pre id=out role=status></pre><details><summary>'+'Show solution'+'</summary><pre>'+esc(example)+'</pre></details></section>'
+ $('pick').value=lesson
+ $('pick').onchange=()=>{lesson=+$('pick').value;render()}
+ $('editor').value=drafts[lesson]
+ $('editor').oninput=()=>{editorJob.stop();drafts[lesson]=$('editor').value;$('out').textContent=''}
+ $('reset').onclick=()=>{editorJob.stop();drafts[lesson]=initial;render()}
+ $('save').onclick=()=>save('Academy-'+(lesson+1)+'.ritel',drafts[lesson])
+ $('nextLesson').onclick=()=>{lesson=(lesson+1)%8;render()}
+ $('run').onclick=()=>{
+  $('out').textContent='Running…'
+  editorJob.run({mode:'grade',lesson,source:drafts[lesson]},({result,error})=>{
+   if(error){$('out').textContent=error;return}
+   const {actual,pass}=result
+   if(pass&&!state.done.includes(lesson)){state.done.push(lesson);persist();$('score').textContent=state.done.length+' / 8'}
+   $('out').textContent=(pass?'✓ Passed':'Check target and required syntax.')+'\n'+actual
+  })
+ }
+}
+render()
+</script></html>

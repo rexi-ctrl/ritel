@@ -1,0 +1,9 @@
+// Same wallet, two timelines. Portfolios are immutable.
+bag start = portfolio(3 SOL);
+bag allIn = buy(start, 30 $RENT, 0.1 SOL);
+bag half = buy(start, 15 $RENT, 0.1 SOL);
+scan wallet in [allIn, half] {
+  bag after = mark(wallet, $RENT, 0 SOL);
+  shill("Left for rent", equity(after));
+}
+shill("Before I opened the app", cash(start));

@@ -1,0 +1,13 @@
+// Each simulated move uses the previous price.
+bag chart = tape $RITEL [
+  1 SOL, +100%, +50%, -30%,
+  -60%, +25%, -100%
+];
+
+replay chart {
+  open => shill(ticker, "gm", price);
+  ath => shill("Gallery", price);
+  dip 25% => shill("Denial starts", price);
+  reclaim 1 SOL => shill("We're back", price);
+  close => shill("Wallet", price);
+}

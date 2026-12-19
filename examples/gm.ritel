@@ -1,0 +1,2 @@
+bag token = $RITEL;
+shill("gm trenches", token);

@@ -1,0 +1,6 @@
+bag chart = tape $RITEL [1 SOL, +100%, -25%, +20%];
+shill("SMA", sma(chart, 3));
+shill("Max DD (bps)", maxDD(chart));
+shill("ROI (bps)", roiBps(quote(chart,0), quote(chart,ticks(chart)-1)));
+shill("Fee", fee(2 SOL, 30));
+shill("Split", split(1 SOL, 3));

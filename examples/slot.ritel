@@ -1,0 +1,2 @@
+// Leave mint blank, fetch mainnet, then press Run.
+shill("Snapshot slot", slot());

@@ -1,0 +1,21 @@
+// Simulated unit price
+cook pnl(entry, exit, qty) {
+  send (exit - entry) * qty;
+}
+
+bag coin = $RITEL;
+bag entry = 0.01 SOL;
+bag prices = [0.1 SOL, 0.01 SOL, 0 SOL];
+
+scan price in prices {
+  bag net = pnl(entry, price, 100);
+  bullish net > 0 SOL {
+    shill(coin, net, "Screenshot first.");
+  } bearish {
+    bullish net == 0 SOL {
+      shill(coin, net, "Break even.");
+    } bearish {
+      shill(coin, net, "Dev left the group.");
+    }
+  }
+}

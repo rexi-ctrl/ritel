@@ -1,0 +1,253 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ritel · Replay Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111514;color:#f6f6ed;font:16px/1.5 system-ui,sans-serif;--lime:#c0fa70;--purple:#d1b4ff;--muted:#b3bcb5}main{max-width:950px;margin:auto;padding:18px clamp(14px,4vw,40px) 50px}header,.row,nav{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}header{border-bottom:1px solid #38423c;padding-bottom:14px}header b{font:bold 30px monospace;letter-spacing:-2px}header i{color:var(--lime)}button,select{font:600 14px system-ui;color:inherit;background:#29322d;border:1px solid #405044;padding:11px 14px;border-radius:10px;cursor:pointer;min-height:44px}button:hover{border-color:var(--lime)}:focus-visible{outline:3px solid var(--purple);outline-offset:3px}h1{font-size:clamp(32px,5vw,54px);line-height:1.07;letter-spacing:-.05em;margin:25px 0 12px}p{margin:9px 0 16px}#intro,footer,small,.muted{color:var(--muted)}nav{justify-content:start;gap:6px;margin:20px 0 12px}button[aria-pressed=true],#run{color:#14210b;background:var(--lime);border-color:var(--lime)}.panel{background:#1b211f;border:1px solid #344038;border-radius:18px;padding:clamp(14px,3vw,25px)}label{font-weight:600}output,code,.mono,pre{font-family:ui-monospace,monospace}output{color:var(--lime);font-size:24px}input{width:100%;margin:0;accent-color:var(--lime);height:36px;cursor:pointer}figure{margin:12px 0}svg{display:block;width:100%;max-height:225px}figcaption,footer{font-size:14px}#caption{color:#e2e7e3}#scores{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0 10px}#scores div{background:#111514;padding:14px;border-radius:12px;min-width:0}#scores b{font:600 clamp(17px,3vw,28px) monospace;display:block;letter-spacing:-.05em;margin-top:4px;overflow-wrap:anywhere}#exit{color:var(--lime)}#hold{color:var(--purple)}#summary{margin-bottom:0}details{margin-top:16px}summary{cursor:pointer;font-size:18px;font-weight:650}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101413;border-radius:10px;padding:14px;line-height:1.6;color:var(--lime)}textarea{width:100%;background:#101413;color:#eadfff;font:16px/1.55 monospace;min-height:270px;padding:14px;border:1px solid #485448;border-radius:12px;margin:10px 0;resize:vertical}#out{max-height:310px;overflow:auto}footer{margin-top:22px}.tag{font:12px monospace;color:var(--muted)}#chip{font:15px monospace;color:var(--purple)}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.legend b:first-child{color:var(--lime)}.legend b:last-child{color:var(--purple)}a{color:var(--lime)}@media(max-width:500px){nav button{padding:10px 8px;flex:1;font-size:13px}#scores div{padding:10px}#scores small{font-size:12px}header .tag{display:none}.row button{padding:10px}#intro{font-size:15px}h1{margin-top:20px}}
+
+body{background:radial-gradient(ellipse at 90% 0,#21242e,transparent 45%),#0d1213}
+main{max-width:1020px}
+header b{display:flex;align-items:center}header img{width:42px;margin-right:10px;border-radius:10px}
+header .tag{display:block;letter-spacing:.04em;color:#c4d0d2}
+h1{margin-top:20px}#intro{max-width:60ch}#summary{font-size:14px}
+#prompt{font-size:15px}#chip{font-size:14px}
+#threshold{height:44px;display:block}
+nav{margin-top:12px}#scores b{font-size:clamp(16px,4vw,24px)}
+#scores small{font-size:13px;color:#c3ccca}
+#next{background:#bef872;color:#111918;border:0;width:100%;margin-top:14px}
+#reset{background:transparent;border:0;font-size:13px;color:#c9d2cc}
+#steps{font:600 12px monospace;color:var(--lime);letter-spacing:.05em}
+#guide{border-left:2px solid var(--purple);padding-left:12px;margin:16px 0 5px;line-height:1.35}
+#challenge{margin:6px 0;font-size:15px}
+#quick{display:flex;gap:8px;align-items:center}#quick button{min-width:58px;padding:6px}
+#quick button[aria-pressed=true]{color:var(--lime);border-color:var(--lime);background:#192317}
+#quick small{margin-left:auto}
+summary{min-height:44px;line-height:1.35;padding:9px 0}
+button:disabled{opacity:.55;cursor:default}
+
+#notice{display:block;margin-top:9px}
+#report{color:#d2c5fc;font:14px/1.5 monospace}
+#statusbar{font-size:14px;color:#dbc4ff;margin:10px 0}
+#source{scroll-margin-top:30px}#out{font-size:15px}
+@media(min-width:800px){.grid{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;align-items:center}
+#scores{margin-top:0}.grid>div{min-width:0}#guide{margin-top:20px}}
+@media(max-width:500px){main{padding:10px 13px 40px}header{padding-bottom:8px}header b{font-size:25px}header img{width:36px}
+header .tag{font-size:11px}h1{margin:15px 0 6px}#intro{margin:0 0 10px;line-height:1.4}
+#quick small{font-size:12px}#prompt{font-size:14px}#scores div{padding:9px}
+figure{margin:8px 0}svg{max-height:130px}#caption{font-size:13px}#scores{margin-top:10px}
+#guide{margin-top:10px}#challenge{font-size:14px}#next{margin-top:8px}.panel{padding:12px}
+#studio .row{display:grid;grid-template-columns:1fr 1fr}#scores small{font-size:12px}}
+#quick{flex-wrap:wrap}
+#fileLoad{font:14px system-ui;padding:7px 0}
+#fileLoad::file-selector-button{font:inherit;color:#f6f6ed;background:#29322d;border:1px solid #405044;padding:6px;border-radius:6px}
+#statusbar{margin:7px 0}
+#reset{padding:4px 6px}
+#guide{padding-left:0;border:0}
+#challenge{margin:0}
+#out{scroll-margin-bottom:24px}
+#quick button{min-width:48px}
+@media(max-width:500px){
+#chip{font-size:12px}#summary{font-size:13px}
+#quick{gap:5px}#quick button{min-width:44px}
+#scores{margin:8px 0}#guide{margin-top:0}#scores small{font-size:12px}
+svg{max-height:111px}nav{margin:9px 0}
+#intro{font-size:14px;margin-bottom:8px}
+#title{margin-top:10px}#legendA,#legendB{font-size:12px}
+
+}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#health{font:600 14px system-ui;padding:8px 12px;border-radius:24px}
+#health[data-state=ready]{background:#1c3020;border-color:#42613e;color:var(--lime)}
+#health[data-state=limited]{color:#ffcf84;border-color:#73522f;background:#302517}
+#health[data-state=error]{color:#ffad9e;border-color:#74392f;background:#311d1a}
+#device{margin:14px 0;background:#171e1d;max-width:650px}
+#device h2{font-size:23px;letter-spacing:-.03em;margin:5px 0}
+#device .tag{font:12px monospace;letter-spacing:.07em}
+#device #closeCheck{background:transparent;border:none;color:var(--muted)}
+#device p{margin:6px 0 14px}
+#device #roast{font:15px/1.5 monospace;color:var(--purple)}
+#device .actions{display:flex;gap:8px;flex-wrap:wrap}
+#device .actions button{flex:1;min-width:110px;padding:10px 6px}
+#copyReport{background:var(--lime);color:#131f11}
+#device #feedback{color:var(--lime);font-size:14px}
+#feedback:empty,#roast:empty{display:none}
+#device small{display:block;margin-top:12px}
+#more{border-top:1px solid #344038;margin-top:10px;padding-top:5px}
+#more summary{font-size:15px}
+#report{display:block;min-height:210px;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<main>
+<header><b><img src="data:image/png;base64,/*RITO*/" alt="">ritel<i>_</i></b><button id=health aria-controls=device aria-expanded=false aria-label="Device check">Checking…</button></header>
+<section class=panel id=device hidden aria-labelledby=verdict>
+<div class=row><span class=tag id=version>RITEL / 5.0.3</span><button id=closeCheck>Close</button></div>
+<h2 id=verdict>Checking your browser…</h2>
+<p id=advice></p><p id=roast></p>
+<div class=actions><button id=copyReport disabled>Copy report</button><button id=check disabled>Run again</button></div>
+<p id=feedback role=status></p>
+<small>Runs offline. Your draft stays private. Nothing is sent.</small>
+<details id=more><summary>View report</summary>
+<textarea id=report aria-label="Device report" readonly spellcheck=false></textarea>
+<button id=exportReport disabled>Save as text</button></details>
+</section>
+<span class=sr id=announcement role=status></span>
+<noscript>Open the downloaded file in a browser with JavaScript enabled. A file preview cannot run the lesson.</noscript>
+<h1 id=title></h1><p id=intro></p>
+<nav aria-label="Price story"><button id=opt0></button><button id=opt1></button><button id=opt2></button></nav>
+<section class=panel><div class=grid><div>
+<div class=row><label id=prompt for=threshold></label><output id=percent for=threshold></output></div>
+<input type=range id=threshold min=5 max=95 step=5 value=25>
+<div id=quick><button id=q25>25%</button><button id=q40>40%</button><code id=chip></code></div>
+<figure><svg viewBox="0 0 360 145" role=img aria-labelledby=caption>
+<defs><linearGradient id=wash x2="0%" y2="100%"><stop stop-color="#c1a4ff" stop-opacity=".26"/><stop offset="1" stop-color="#c1a4ff" stop-opacity="0"/></linearGradient></defs>
+<path d="M12 16H348 M12 70H348 M12 124H348" stroke="#445048" stroke-dasharray="3 5"/>
+<polygon id=area fill="url(#wash)"/><polyline id=path stroke="#d1b4ff" stroke-width=3 fill=none stroke-linejoin=round stroke-linecap=round />
+<path id=marker stroke="#c0fa70" stroke-dasharray="4 3"/><circle id=point r=5 fill="#c0fa70" stroke="#111514" stroke-width=2 />
+<g font-family="monospace" font-size="11" fill="#c9d2cc"><text x=12 y=141>0</text><text x=348 y=141 text-anchor=end id=last></text><text id=peak x=12 y=11></text></g></svg>
+<div class=legend><b id=legendA></b><b id=legendB></b></div>
+<figcaption id=caption></figcaption></figure></div><div>
+<div id=scores aria-live=polite><div><small id=a></small><b id=exit></b></div><div><small id=b></small><b id=hold></b></div></div>
+<p id=summary></p>
+<div id=guide><div class=row><span id=steps></span><button id=reset>Restart</button></div>
+<p id=challenge aria-live=polite></p></div><button id=next></button></div></div>
+</section>
+<details class=panel id=lesson><summary id=learn></summary><p id=explain></p><pre id=snippet></pre><p id=hint></p><button id=edit></button></details>
+<details class=panel id=studio><summary id=studioTitle></summary><p id=studioHelp></p>
+<label for=fileLoad>Open a saved draft</label><input id=fileLoad type=file accept=".ritel,.txt,text/plain"><div id=statusbar role=status></div><label id=sourceLabel for=source></label>
+<textarea id=source spellcheck=false autocapitalize=off autocomplete=off></textarea>
+<div class=row><button id=run></button><button id=stop disabled>Stop</button><button id=copy></button><button id=download></button></div><pre id=out aria-live=polite></pre><small id=notice role=status></small>
+</details>
+<footer id=foot></footer></main>
+<script>
+/*LANG*/
+/*JOBS*/
+const $=key=>document.getElementById(key)
+const dictionary={
+en:{
+title:'Sell or hold?',intro:'One $RITEL. One simulated SOL. Pick an ending and test your exit rule.',
+opt0:'Rug pull',opt1:'Recovery',opt2:'Only up',prompt:'Sell on a drop from the peak',legendA:'● Exit point',legendB:'━ Token price',a:'Your profit / loss',b:'Hold to the end',learn:'Read the Ritel code',explain:'tape stores the price path. replay reads it from the start. dip fires when the drop from the highest price reaches your threshold. send ends the function and returns its result.',hint:'Try Recovery with a 25% threshold, then switch to 40%. What changes?',edit:'Open this code in the editor',studioTitle:'Write your own program',studioHelp:'The slider controls the chart. Edited code prints its results below the editor. Change +200% to +100% and run it again. Load the latest chart settings from the section above.',sourceLabel:'.ritel program',run:'Run',copy:'Copy code',download:'Download',foot:'Local simulation with fictional prices. No real funds, wallet connection, fees or slippage.',sold:'Sell',held:'Hold',confirm:'Replace your edited program with the latest example?',copied:'Code copied.',manual:'Code selected. Long-press to copy.',empty:'No output. Try shill("gm");',updated:'Code edited. Press Run.',top:'Peak',step:'Step'
+}}
+let scene=0,lang='en',draft='',dirty=false
+const paths=['+200%, -30%, -50%, -100%','+200%, -30%, +100%, +50%','+50%, +100%, +25%, +20%']
+const strings=()=>dictionary[lang]
+function rule(){
+  const d=$('threshold').value
+  return 'bag chart = tape $RITEL [\n  1 SOL, '+paths[scene]+'\n];\n\ncook exitAt(t) {\n  replay t {\n    dip '+d+'% => send step;\n    close => send step;\n  }\n}\n\nbag i = exitAt(chart);\nbag last = ticks(chart) - 1;\nshill("Exit PnL", quote(chart, i) - 1 SOL);\nshill("Hold PnL", quote(chart, last) - 1 SOL);'
+}
+function update(){
+  const t=strings(),d=Number($('threshold').value)
+  for(let i=0;i<3;i++) $('opt'+i).setAttribute('aria-pressed',String(i===scene))
+  draft=rule()
+  $('snippet').textContent=draft
+  if(!dirty){
+    editorJob.stop()
+    $('source').value=draft
+    $('statusbar').textContent='Following the chart. Edit any line to start a separate draft.'
+  }else $('statusbar').textContent='Your draft is separate. The slider changes only the chart.'
+  for(const n of [25,40])$('q'+n).setAttribute('aria-pressed',String(d===n))
+  $('threshold').setAttribute('aria-valuetext',d+' percent below the peak')
+  guide()
+  $('percent').textContent=d+'%'
+  $('chip').textContent='dip '+d+'% => send step;'
+  const result=Ritel.inspect(draft)
+  if(!dirty)$('out').textContent=result.output
+  const frames=result.trace.frames, index=frames.length-1
+  const hit=frames[index].events.includes('dip')
+  const full=Ritel.inspect(draft.split('cook exitAt')[0]+'replay chart { each => shill(price); }')
+  const values=full.trace.frames.map(f=>Number(f.price)/1e9)
+  const max=Math.max(...values),at=values[index],high=Math.max(...values.slice(0,index+1))
+  const fmt=x=>x.toFixed(4).replace(/0{1,2}$/,'').replace('.','.')
+  const coords=values.map((n,i)=>[12+i*336/(values.length-1),124-108*n/max])
+  const line=coords.map(pair=>pair.join(',')).join(' ')
+  $('area').setAttribute('points','12,124 '+line+' 348,124')
+  $('path').setAttribute('points',line)
+  const [x,y]=coords[index]
+  $('point').setAttribute('cx',x);$('point').setAttribute('cy',y)
+  $('marker').setAttribute('d','M'+x+' '+y+'V124')
+  $('last').textContent=t.step+' '+(values.length-1)
+  $('peak').textContent=t.top+' '+fmt(max)+' SOL'
+  const drop=Math.round((1-at/high)*10000)/100
+  $('caption').textContent=hit?(('Step '+index+' · Price fell '+drop+'% from '+fmt(high)+' to '+fmt(at)+' SOL.')):(('Threshold never reached. Exit at the end at '+fmt(at)+' SOL.'))
+  const pnl=result.output.split('\n').map(row=>Number(row.split(' ')[2]))
+  const display=x=>(x>0?'+':'')+fmt(x)+' SOL'
+  $('exit').textContent=display(pnl[0]);$('hold').textContent=display(pnl[1])
+  const diff=pnl[0]-pnl[1]
+  $('summary').textContent=(diff===0?('Both outcomes match.'):
+    ((diff>0?'Your rule wins by ':'Holding wins by '))+fmt(Math.abs(diff))+' SOL.')+
+    (hit&&drop>d?((' Sold at the observed price.')):'')
+}
+function guide(){
+  const at=scene!==1?0:Number($('threshold').value)===40?2:1
+  $('steps').textContent='TRY IT  /  '+(at+1)+' OF 3'
+  $('challenge').textContent=[
+    'What if the price bounced back after the dip?',
+    'The dip was 30%. What changes if you wait for 40%?',
+    'The 40% rule stayed in. Open the code, change dip 40% to dip 25% and press Run.'
+  ][at]
+  $('next').textContent=['Try Recovery at 25% →','Test a 40% drop →','Edit my first rule →'][at]
+  $('next').onclick=()=>{
+    if(at===2)return $('edit').onclick()
+    scene=1
+    $('threshold').value=at===0?'25':'40'
+    update()
+  }
+}
+for(const n of [25,40])$('q'+n).onclick=()=>{$('threshold').value=String(n);update()}
+$('reset').onclick=()=>{scene=0;$('threshold').value='25';update()}
+function translate(){
+
+  document.documentElement.lang='en'
+  for(const [key,value] of Object.entries(strings())) if($(key)) $(key).textContent=value
+  $('notice').textContent=''
+  update()
+}
+let revision=0
+$('fileLoad').onchange=async()=>{
+  const file=$('fileLoad').files[0]
+  $('fileLoad').value=''
+  if(!file)return
+  const ticket=++revision
+  try{
+    if(file.size>200000)throw Error('Choose a text file up to 200 KB.')
+    const text=await file.text()
+    if(ticket!==revision)return
+    if(text.length>50000||text.includes('\0'))throw Error('Choose up to 50,000 characters of Ritel source.')
+    if(dirty&&!confirm('Replace the current draft with this file?'))return
+    $('source').value=text
+    $('source').oninput()
+    $('statusbar').textContent='Draft loaded. Review before pressing Run.'
+  }catch(e){if(ticket===revision)$('notice').textContent=e.message}
+}
+function run(){
+  $('notice').textContent=''
+  $('out').textContent='Running…'
+  editorJob.run({source:$('source').value},({result,error})=>{
+    $('out').textContent=error||result.output||strings().empty
+    if(!error&&scene===1&&Number($('threshold').value)===40&&$('source').value===draft.replace('dip 40%','dip 25%')){
+      $('statusbar').textContent='You changed the exit. Your rule earned 1.10 SOL. Holding earned 5.30 SOL.'
+      $('notice').textContent='Rito > You just programmed paper hands.'
+    }else if(!error&&dirty)$('statusbar').textContent='Draft ran successfully. The chart still follows the slider.'
+
+  })
+}
+for(let i=0;i<3;i++) $('opt'+i).onclick=()=>{scene=i;update()}
+$('threshold').oninput=update
+
+$('source').oninput=()=>{revision++;editorJob.stop();dirty=true;$('statusbar').textContent='Editing a separate draft. Your chart stays unchanged.';$('out').textContent=strings().updated;$('notice').textContent=''}
+$('edit').onclick=()=>{
+  if(dirty&&!confirm(strings().confirm))return
+  revision++;$('source').value=draft;dirty=false;$('studio').open=true;$('notice').textContent=''
+  $('statusbar').textContent='Try changing the dip percentage. Press Run to see the new output.'
+  run();$('studio').scrollIntoView({block:'start'})
+}
+$('run').onclick=run
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('source').value);$('notice').textContent=strings().copied}
+  catch{ $('source').focus();$('source').select();$('notice').textContent=strings().manual }
+}
+$('download').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([$('source').value],{type:'text/plain'}))
+ a.download='my-rule.ritel';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+
+/*DEVICE*/
+try{translate()}finally{deviceCheck()}
+</script></html>

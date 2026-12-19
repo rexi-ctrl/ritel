@@ -1,0 +1,10 @@
+// One opening. Same exit rule. Two very different group chats.
+bag gm = tape $HANDS [1 SOL, +100%];
+bag rip = fork gm [-50%, +400%];
+bag rug = fork gm [-50%, -100%];
+scan path in [rip, rug] {
+  replay path {
+    dip 50% => shill("Sold", price);
+    close => shill("Held", price);
+  }
+}

@@ -1,0 +1,5 @@
+// Four callers share one chart. Each screenshot stops at a different step.
+bag t = tape $GM [1 SOL, +100%, +200%, -50%, -100%];
+scan exit in [1, 2, 3, 4] {
+  shill("Step", exit, quote(t, exit), roast(t, exit));
+}

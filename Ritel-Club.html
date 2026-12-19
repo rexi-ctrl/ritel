@@ -1,0 +1,1322 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Ritel contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>ritel_ / club</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5f5eb;background:#0f1313;--g:#c2f681;--p:#d0abff;--m:#afbbb6;--edge:#36403e;font:16px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:20px clamp(14px,4vw,40px) 42px}header,.row,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;justify-content:space-between}.actions{justify-content:start;margin-top:12px}header{margin-bottom:19px}header b{font:800 30px monospace;letter-spacing:-2px}header i,em,a,code{color:var(--g)}em{font-style:normal}small,p,footer,figcaption{color:var(--m)}p{margin:7px 0 14px}.tag,pre,code,.stat b,kbd{font-family:ui-monospace,monospace}.tag{font-size:12px;letter-spacing:1px;color:var(--g)}nav{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding-bottom:17px;border-bottom:1px solid var(--edge)}button,select,input,textarea{border:1px solid #45504e;background:#262e2c;color:inherit;font:600 14px system-ui;min-height:45px;border-radius:10px;padding:10px 13px;max-width:100%}button,select,summary{cursor:pointer}button:hover{border-color:var(--g)}button:disabled{opacity:.44;cursor:default}button.active,.primary{background:var(--g);color:#11210c;border-color:var(--g)}:focus-visible{outline:3px solid var(--p);outline-offset:3px}h1{margin:22px 0 8px;font-size:clamp(31px,5vw,51px);letter-spacing:-.055em;line-height:1.08}h2{font-size:21px;margin:0 0 10px;letter-spacing:-.03em}.panel,details{border:1px solid var(--edge);border-radius:16px;padding:clamp(14px,2.5vw,22px);background:#19201f;margin:13px 0;min-width:0}.pair,.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair>.panel{margin:0}.stats{grid-template-columns:repeat(auto-fit,minmax(126px,1fr));margin:12px 0}.stat{background:#101514;border:1px solid var(--edge);padding:13px;border-radius:12px;min-width:0}.stat b{display:block;font-size:clamp(17px,2.5vw,24px);letter-spacing:-.04em;color:var(--g);overflow-wrap:anywhere}.stat small{font-size:12px}label{display:block;font-size:14px;margin-top:7px}input,textarea{font:16px monospace;width:100%;background:#101514;color:#e2ccff}input[type=range]{padding:0;accent-color:var(--g)}textarea{min-height:165px;resize:vertical;line-height:1.55}select{font-size:14px}#seed{max-width:88px}#threshold{max-width:86px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:330px;overflow:auto;background:#101514;color:#d4edc5;border-radius:10px;padding:14px}summary{color:var(--p)}table{width:100%;text-align:right;font:14px monospace;border-collapse:collapse}td,th{border-bottom:1px solid var(--edge);padding:10px 2px}td:first-child,th:first-child{text-align:left}th{font:13px system-ui;color:var(--m)}figure{margin:10px 0}svg{display:block;width:100%;max-height:260px}figcaption{font-size:13px;overflow-wrap:anywhere}footer{margin-top:25px;font-size:13px}#message{color:#ffbc9d;overflow-wrap:anywhere}#message:empty{display:none}.purple{color:var(--p)}.bar{height:9px;background:#36413d;border-radius:6px;overflow:hidden;margin:6px 0 15px}.bar div{background:var(--g);height:100%}canvas{display:block;max-width:100%;width:420px;margin:10px auto;border-radius:14px}#view{overflow-wrap:anywhere}#view a{display:inline-block;padding-right:15px}#view button{overflow-wrap:anywhere}#notice{color:var(--g)}@media(max-width:730px){nav{grid-template-columns:repeat(3,1fr)}nav button{padding:8px 3px;font-size:13px}.pair{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}table{font-size:12px}th{font-size:12px}.actions button{flex:auto}main{padding-top:13px}.panel{padding:13px}header b{font-size:26px}header{margin-bottom:10px}.stat{padding:10px}h1{margin-top:16px}}
+</style>
+<main><header><b>ritel<i>_</i> <span class=tag>CLUB / 5.0.3</span></b></header><nav id=tabs></nav><div id=view></div><p id=message role=alert></p><small id=notice role=status></small><footer id=footer></footer></main>
+<script>
+// RVM1: numeric opcodes, stack expressions and structured control blocks.
+// The compiler emits only JSON-compatible operands, never executable JS.
+function RitelCompiler(parse) {
+  const names='CONST LOAD LIST NEG NOT BINARY AND OR CALL TAPE DROP BIND STORE RETURN IF LOOP SCAN REPLAY FORK'.split(' ')
+  const op=Object.fromEntries(names.map((name,i)=>[name,i]))
+  function expr(t,code=[]) {
+    const emit=(name,...args)=>code.push([op[name],t.line,...args])
+    switch(t.kind) {
+      case 'literal':emit('CONST',t.type,t.v,t.symbol||null);break
+      case 'var':emit('LOAD',t.name);break
+      case 'list':for(const item of t.items) expr(item,code);emit('LIST',t.items.length);break
+      case 'unary':expr(t.arg,code);emit(t.op==='!'?'NOT':'NEG');break
+      case 'binary':
+        expr(t.left,code)
+        if(t.op==='&&'||t.op==='||') emit(t.op==='&&'?'AND':'OR',expr(t.right))
+        else { expr(t.right,code);emit('BINARY',t.op) }
+        break
+      case 'call':for(const arg of t.args) expr(arg,code);emit('CALL',t.name,t.args.length);break
+      case 'fork':expr(t.start,code);emit('FORK',t.moves);break
+      case 'tape':expr(t.start,code);emit('TAPE',t.symbol,t.moves);break
+      default:throw Error('Unknown expression '+t.kind)
+    }
+    return code
+  }
+  function block(body) {
+    const out=[]
+    for(const t of body) {
+      const emit=(name,...args)=>out.push([op[name],t.line,...args])
+      switch(t.kind) {
+        case 'cook':break
+        case 'bullish':expr(t.test,out);emit('IF',block(t.body),block(t.alt));break
+        case 'grind':emit('LOOP',expr(t.test),block(t.body));break
+        case 'scan':expr(t.items,out);emit('SCAN',t.name,block(t.body));break
+        case 'replay':
+          emit('REPLAY',expr(t.source),t.rules.map(r=>({
+            line:r.line,event:r.event,bps:r.bps,level:r.level?expr(r.level):null,body:block(r.body)
+          })))
+          break
+        default:
+          expr(t.value,out)
+          emit(({bag:'BIND',set:'STORE',expr:'DROP',send:'RETURN'})[t.kind],t.name||null)
+      }
+    }
+    return out
+  }
+  function compile(source) {
+    const ast=parse(source)
+    const functions=ast.filter(t=>t.kind==='cook').map(t=>({name:t.name,params:t.params,line:t.line,body:block(t.body)}))
+    return {format:'RVM1',functions,main:block(ast)}
+  }
+  return {compile,names}
+}
+if(typeof module!=='undefined') module.exports=RitelCompiler
+
+// Immutable paper portfolios. Token quantities use 10^-9 units, independent of mint metadata.
+function RitelStandard({sol,isSol,unit,fail,show,isTape,tick,snapshot}) {
+  const token=(symbol,raw)=>({kind:'token',symbol,raw})
+  const isToken=x=>x?.kind==='token'
+  const isBook=x=>x?.kind==='portfolio'
+  const special=x=>isBook(x)||isToken(x)
+  const functions=new Map()
+  const def=(name,count,fn)=>functions.set(name,{count,fn})
+  function requireType(ok,line,reason) { if(!ok) fail(line,reason) }
+  function book(x,l) { requireType(isBook(x),l,'Expected portfolio'); return x }
+  function symbol(x,l) { requireType(typeof x==='string'&&/^\$[A-Z][A-Z0-9_]*$/.test(x),l,'Expected ticker'); return x }
+  function money(x,l) { requireType(isSol(x)&&x.lamports>=0n,l,'Expected nonnegative SOL amount'); return x.lamports }
+  function pos(b,s,l) {
+    return book(b,l).positions.get(symbol(s,l))||{qty:0n,cost:0n,price:0n}
+  }
+  function update(b,s,p,delta=0n,gain=0n,l) {
+    requireType(b.positions.size<128||b.positions.has(s),l,'Maximum of 128 positions')
+    const positions=new Map(b.positions)
+    if(p.qty) positions.set(s,p)
+    else positions.delete(s)
+    return {...b,cash:b.cash+delta,realized:b.realized+gain,positions}
+  }
+  function nav(b,l) {
+    let sum=book(b,l).cash
+    for(const p of b.positions.values()) {tick(l);sum+=p.price*p.qty/unit}
+    return sum
+  }
+  def('portfolio',1,([start],l)=>{
+    const initial=money(start,l)
+    return {kind:'portfolio',initial,cash:initial,positions:new Map(),realized:0n}
+  })
+  for(const side of ['buy','sell']) def(side,3,([b,q,quote],l)=>{
+    requireType(isToken(q)&&q.raw>0n,l,'Token quantity must be positive')
+    const s=q.symbol,p=pos(b,s,l),price=money(quote,l)
+    const product=price*q.raw
+    if(side==='buy') {
+      requireType(price>0n,l,'Buy price must be positive')
+      const cost=(product+unit-1n)/unit
+      if(b.cash<cost) fail(l,'Insufficient SOL. Need '+show(sol(cost))+', have '+show(sol(b.cash))+'.')
+      return update(b,s,{qty:p.qty+q.raw,cost:p.cost+cost,price},-cost,0n,l)
+    }
+    requireType(q.raw<=p.qty,l,'Sale exceeds position '+s)
+    const cost=p.cost*q.raw/p.qty, proceeds=product/unit
+    return update(b,s,{qty:p.qty-q.raw,cost:p.cost-cost,price},proceeds,proceeds-cost,l)
+  })
+  def('mark',3,([b,s,x],l)=>{
+    const p=pos(b,s,l)
+    requireType(p.qty>0n,l,'Position not open')
+    return update(b,s,{...p,price:money(x,l)},0n,0n,l)
+  })
+  def('holdings',2,([b,s],l)=>token(s,pos(b,s,l).qty))
+  def('cash',1,([b],l)=>sol(book(b,l).cash))
+  def('equity',1,([b],l)=>sol(nav(b,l)))
+  def('realized',1,([b],l)=>sol(book(b,l).realized))
+  def('pnlTotal',1,([b],l)=>sol(nav(b,l)-b.initial))
+  def('unrealized',1,([b],l)=>sol(nav(b,l)-b.initial-b.realized))
+  // LIBRARY
+  function chain(l,mint=false) {
+    requireType(snapshot,l,'Snapshot not loaded')
+    if(mint) requireType(snapshot.mint,l,'Snapshot requires a mint')
+    return snapshot
+  }
+  def('slot',0,(_,l)=>BigInt(chain(l).slot))
+  def('mint',0,(_,l)=>chain(l,true).mint)
+  def('supplyRaw',0,(_,l)=>BigInt(chain(l,true).amount))
+  def('mintDecimals',0,(_,l)=>BigInt(chain(l,true).decimals))
+  def('supplyText',0,(_,l)=>{
+    const {amount,decimals:d}=chain(l,true)
+    if(!d) return amount
+    const digits=amount.padStart(d+1,'0')
+    return digits.slice(0,-d)+'.'+digits.slice(-d)
+  })
+  function integer(x,l) {requireType(typeof x==='bigint',l,'Expected integer');return x}
+  function series(t,l) {requireType(isTape(t),l,'Expected tape');return t.points}
+  // Retrospective measures for one token. Never expose these to a blind Arena rule.
+  function report(t,i,l) {
+    const prices=series(t,l)
+    requireType(integer(i,l)>=0n && i<prices.length,l,'Index outside tape')
+    let best=prices[0],bestAt=0n,under=0n
+    for(const [j,x] of prices.entries()){
+      tick(l)
+      if(x>best){best=x;bestAt=BigInt(j)}
+      if(j>0 && j<=i && x<prices[0]) under++
+    }
+    return {best,bestAt,gap:best-prices[Number(i)],under:i?under*10000n/i:0n}
+  }
+  def('peakStep',1,([t],l)=>report(t,0n,l).bestAt)
+  def('regret',2,([t,i],l)=>sol(report(t,i,l).gap))
+  def('hopium',2,([t,i],l)=>report(t,i,l).under)
+  def('roast',2,([t,i],l)=>{
+    const {gap,bestAt}=report(t,i,l)
+    if(!gap) return 'Sold the top. Please submit a bug report.'
+    if(t.points[Number(i)]===0n) return 'Your screenshot is now the most valuable asset.'
+    if(i<bestAt) return 'You sold. The chart took that personally.'
+    return 'The exit was right there. You took a screenshot.'
+  })
+  def('devLeft',1,([t],l)=>{
+    const arr=series(t,l)
+    for(const _ of arr) tick(l)
+    return {kind:'tape',symbol:t.symbol,points:arr.concat(0n)}
+  })
+  def('ticks',1,([t],l)=>BigInt(series(t,l).length))
+  def('quote',2,([t,i],l)=>{
+    const arr=series(t,l)
+    requireType(integer(i,l)>=0n&&i<arr.length,l,'Index outside tape')
+    return sol(arr[Number(i)])
+  })
+  def('sma',2,([t,n],l)=>{
+    const arr=series(t,l)
+    requireType(integer(n,l)>0n&&n<=arr.length,l,'Invalid SMA window')
+    let total=0n
+    for(let i=arr.length-Number(n);i<arr.length;i++){tick(l);total+=arr[i]}
+    return sol(total/n)
+  })
+  def('maxDD',1,([t],l)=>{
+    let high=0n,worst=0n
+    for(const x of series(t,l)){
+      tick(l)
+      if(x>high) high=x
+      const dd=(high-x)*10000n/high
+      if(dd>worst) worst=dd
+    }
+    return worst
+  })
+  def('roiBps',2,([start,end],l)=>{
+    const base=money(start,l)
+    requireType(base>0n,l,'Capital must be positive')
+    return (money(end,l)-base)*10000n/base
+  })
+  def('fee',2,([x,bps],l)=>{
+    requireType(integer(bps,l)>=0n&&bps<=10000n,l,'Fee outside 0–10000 bps')
+    return sol((money(x,l)*bps+9999n)/10000n)
+  })
+  def('worth',2,([q,price],l)=>{
+    requireType(isToken(q)&&q.raw>=0n,l,'Negative or invalid token quantity')
+    return sol(q.raw*money(price,l)/unit)
+  })
+  def('basis',2,([b,s],l)=>sol(pos(b,s,l).cost))
+  def('avgEntry',2,([b,s],l)=>{
+    const p=pos(b,s,l)
+    requireType(p.qty>0n,l,'Position not open')
+    return sol(p.cost*unit/p.qty)
+  })
+  def('split',2,([fund,n],l)=>{
+    const sum=money(fund,l)
+    requireType(integer(n,l)>0n&&n<=1000n,l,'Recipient count must be 1–1000')
+    return Array.from({length:Number(n)},(_,i)=>{tick(l);return sol(sum/n+(BigInt(i)<sum%n?1n:0n))})
+  })
+  function combine(a,op,b,l) {
+    if(isToken(a)&&isToken(b)&&a.symbol===b.symbol) {
+      const x=a.raw,y=b.raw
+      switch(op) {
+        case '+':return token(a.symbol,x+y)
+        case '-':return token(a.symbol,x-y)
+        case '==':return x===y
+        case '!=':return x!==y
+        case '<':return x<y
+        case '<=':return x<=y
+        case '>':return x>y
+        case '>=':return x>=y
+      }
+    }
+    if(op==='*'&&isToken(b)&&typeof a==='bigint') return token(b.symbol,b.raw*a)
+    if(isToken(a)&&typeof b==='bigint') {
+      if(op==='*') return token(a.symbol,a.raw*b)
+      if(op==='/') { if(!b) fail(l,'Division by zero');return token(a.symbol,a.raw/b) }
+    }
+    fail(l,'Type or ticker mismatch for '+op)
+  }
+  return {functions,token,isToken,isBook,special,combine}
+}
+if(typeof module!=='undefined') module.exports=RitelStandard
+
+// Ritel 5 — lexer, recursive descent parser and tree-walking interpreter.
+const Ritel = (() => {
+  const standard=typeof RitelStandard==='function'?RitelStandard:require('./stdlib')
+  const keywords = new Set('bag cook send bullish bearish scan in grind based rekt SOL'.split(' '))
+  function fail(line, message) { throw Error('L' + line + ' · ' + message) }
+  function lex(source) {
+    if (source.length > 50000) fail(1,'Source exceeds 50,000 characters')
+    const pattern = /\/\/[^\n]*|\s+|"(?:[^"\\\n\r]|\\["\\nrt])*"|\$[A-Z][A-Z0-9_]*|[a-zA-Z_]\w*|\d+(?:\.\d+)?|=>|==|!=|>=|<=|&&|\|\||[+*/%!=<>(){},;\[\]-]/y
+    let line=1, pos=0
+    const tokens=[]
+    while(pos<source.length) {
+      pattern.lastIndex=pos
+      const m=pattern.exec(source)
+      if(!m) fail(line,'Invalid character or string near '+source.slice(pos,pos+12))
+      pos=pattern.lastIndex
+      const v=m[0]
+      if(/^\s/.test(v)) { line+=v.split('\n').length-1; continue }
+      if(v.startsWith('//')) continue
+      const k=keywords.has(v)?v:/^[a-zA-Z_]/.test(v)?'id':/^\d/.test(v)?'num':
+        v.startsWith('"')?'str':v.startsWith('$')?'ticker':v
+      tokens.push({k,v,line})
+    }
+    tokens.push({k:'EOF',line})
+    return tokens
+  }
+  function parse(source) {
+    const ts=lex(source)
+    let i=0
+    const at=k=>ts[i].k===k
+    function take(k) {
+      if(!at(k)) fail(ts[i].line,'Expected '+k+', found '+(ts[i].v??'end of file'))
+      return ts[i++].v
+    }
+    const eat=k=>at(k)&&!!take(k)
+    function list(end,item) {
+      const items=[]
+      if(!at(end)) do { items.push(item()) } while(eat(','))
+      take(end)
+      return items
+    }
+    const priority=new Map([['||',1],['&&',2],['==',3],['!=',3],['<',4],['>',4],['<=',4],['>=',4],['+',5],['-',5],['*',6],['/',6],['%',6]])
+    // Percent notation is local to tape moves and dip rules. Elsewhere % is modulo.
+    function percent() {
+      const line=ts[i].line
+      const raw=take('num')
+      const [whole,frac='']=raw.split('.')
+      if(whole.length>6 || frac.length>2) fail(line,'Percentages allow six whole digits and two decimal places')
+      take('%')
+      return Number(whole)*100+Number(frac.padEnd(2,'0'))
+    }
+    function fork(line) {
+      const start={kind:'var',name:take('id'),line}
+      take('[')
+      return {kind:'fork',start,line,moves:changes(true)}
+    }
+    function tape(line) {
+      const symbol=take('ticker')
+      take('[')
+      const start=expr()
+      return {kind:'tape',line,symbol,start,moves:changes(false)}
+    }
+    function changes(first) {
+      const moves=[]
+      while(first||eat(',')) {
+        first=false
+        const row=ts[i].line
+        const sign=eat('-')?-1:eat('+')?1:0
+        if(!sign) fail(row,'Tape changes must be signed + or -')
+        const bps=sign*percent()
+        if(bps < -10000) fail(row,'Price cannot fall by more than 100%')
+        moves.push({line:row,bps})
+      }
+      take(']')
+      return moves
+    }
+    function expr(min=1) {
+      const {line,k,v}=ts[i]
+      let x
+      if(eat('-')||eat('!')) x={kind:'unary',line,op:k,arg:expr(7)}
+      else if(eat('(')) { x=expr(); take(')') }
+      else if(eat('[')) x={kind:'list',line,items:list(']',()=>expr())}
+      else if(v==='fork' && ts[i+1].k==='id') { i++; x=fork(line) }
+      else if(v==='tape' && ts[i+1].k==='ticker') { i++; x=tape(line) }
+      else if(eat('id')) x=eat('(')?{kind:'call',line,name:v,args:list(')',()=>expr())}:{kind:'var',line,name:v}
+      else if(eat('num')) {
+        const sol=eat('SOL')
+        const symbol=!sol&&at('ticker')?take('ticker'):null
+        if(v.includes('.')&&!sol&&!symbol) fail(line,'A decimal requires a SOL or token unit')
+        if(v.length>30 || (v.split('.')[1]||'').length>9) fail(line,'Number too long or more than nine decimal places')
+        x={kind:'literal',line,type:symbol?'token':sol?'SOL':'int',v,symbol}
+      } else if(eat('ticker')||eat('str')||eat('based')||eat('rekt')) x={kind:'literal',line,type:k,v}
+      else fail(line,'Incomplete expression near '+(v??'end of file'))
+      while(priority.get(ts[i].k)>=min) {
+        const op=ts[i++]
+        x={kind:'binary',line:op.line,op:op.k,left:x,right:expr(priority.get(op.k)+1)}
+      }
+      return x
+    }
+    function block() {
+      take('{')
+      const body=[]
+      while(!at('}')) {
+        if(at('EOF')) fail(ts[i].line,'Missing closing }')
+        body.push(stmt())
+      }
+      take('}')
+      return body
+    }
+    function stmt(top=false) {
+      const {line,k}=ts[i]
+      if(ts[i].v==='replay' && ts[i+1].k==='id') {
+        i++
+        const source=expr(), rules=[]
+        take('{')
+        while(!at('}')) {
+          const row=ts[i].line
+          const event=take('id')
+          if(!['open','each','ath','dip','reclaim','close'].includes(event))
+            fail(row,'Event unknown: '+event)
+          const rule={line:row,event}
+          if(event==='dip') {
+            rule.bps=percent()
+            if(rule.bps<1||rule.bps>10000) fail(row,'Dip threshold must be 0.01% to 100%')
+          }
+          if(event==='reclaim') rule.level=expr()
+          take('=>')
+          rule.body=at('{')?block():[stmt()]
+          rules.push(rule)
+        }
+        take('}')
+        if(!rules.length) fail(line,'replay requires at least one event')
+        return {kind:'replay',line,source,rules}
+      }
+      if(eat('cook')) {
+        if(!top) fail(line,'cook is only valid at top level')
+        const name=take('id')
+        take('(')
+        const params=list(')',()=>take('id'))
+        if(new Set(params).size!==params.length) fail(line,'Duplicate parameter')
+        return {kind:k,line,name,params,body:block()}
+      }
+      if(eat('bullish')||eat('grind')) {
+        const test=expr(),body=block()
+        return {kind:k,line,test,body,alt:k==='bullish'&&eat('bearish')?block():[]}
+      }
+      if(eat('scan')) {
+        const name=take('id')
+        take('in')
+        return {kind:k,line,name,items:expr(),body:block()}
+      }
+      let kind='expr',name
+      if(eat('bag')) {kind=k;name=take('id');take('=')}
+      else if(eat('send')) kind=k
+      else if(at('id')&&ts[i+1].k==='=') {kind='set';name=take('id');take('=')}
+      const value=expr()
+      take(';')
+      return {kind,line,name,value}
+    }
+    const program=[]
+    while(!at('EOF')) program.push(stmt(true))
+    return program
+  }
+  const unit=1000000000n
+  const sol=n=>({lamports:n})
+  const isSol=x=>typeof x==='object'&&x!==null&&'lamports' in x
+  const isTape=x=>x!=null && typeof x==='object' && x.kind==='tape'
+  function show(x) {
+    if(lib.isToken(x)) return show(sol(x.raw)).replace(/ SOL$/,()=> ' '+x.symbol)
+    if(lib.isBook(x)) return 'Portfolio('+show(sol(x.cash))+', '+x.positions.size+(x.positions.size===1?' position)':' positions)')
+    if(isTape(x)) return x.symbol+' ['+x.points.length+' ticks]'
+    if(isSol(x)) {
+      const n=x.lamports, a=n<0n?-n:n
+      return (n<0n?'-':'')+a/unit+'.'+String(a%unit).padStart(9,'0').replace(/0{1,7}$/,'')+' SOL'
+    }
+    if(typeof x==='boolean') return x?'based':'rekt'
+    if(Array.isArray(x)) return '['+x.map(show).join(', ')+']'
+    return String(x)
+  }
+  const lib=standard({sol,isSol,unit,fail,show,isTape})
+  const {compile,names}=(typeof RitelCompiler==='function'?RitelCompiler:require('./compiler'))(parse)
+  function inspect(source,snapshot=null,engine='vm',activity=null) {
+    if(snapshot!==null) snapshot=(typeof SolanaRead!=='undefined'?SolanaRead:require('./solana')).validate(snapshot)
+    const useVM=engine==='vm'
+    if(!useVM&&engine!=='tree') throw Error('Unknown engine')
+    const {functions}=standard({sol,isSol,unit,fail,show,isTape,tick,snapshot})
+    let trace=null
+    const program=useVM?compile(source):parse(source), funcs=new Map(), globals=[new Map()], output=[]
+    let fuel=100000, depth=0, printed=0
+    function tick(l) { if(--fuel<0) fail(l,'Limit of 100,000 steps reached. Check grind.') }
+    function lookup(env,name,l) {
+      for(const scope of env) if(scope.has(name)) return scope
+      fail(l,'Unknown variable: '+name)
+    }
+    function bool(v,l) { if(typeof v!=='boolean') fail(l,'Condition must be based or rekt'); return v }
+    function binary(a,op,b,l) {
+      activity?.add('operator:'+op)
+      if(lib.special(a)||lib.special(b)) return lib.combine(a,op,b,l)
+      const A=isSol(a),B=isSol(b), x=A?a.lamports:a, y=B?b.lamports:b
+      if(isTape(a)||isTape(b)) fail(l,'Use replay to read a tape')
+      if(Array.isArray(a)||Array.isArray(b)) fail(l,'Use scan to read a list')
+      const same=A===B&&typeof x===typeof y
+      if(same && op==='==') return x===y
+      if(same && op==='!=') return x!==y
+      if(typeof x==='bigint'&&typeof y==='bigint') {
+        if(same) {
+          if(op==='<') return x<y
+          if(op==='>') return x>y
+          if(op==='<=') return x<=y
+          if(op==='>=') return x>=y
+          if(op==='+') return A?sol(x+y):x+y
+          if(op==='-') return A?sol(x-y):x-y
+        }
+        if(op==='*'&&!(A&&B)) return A||B?sol(x*y):x*y
+        if((op==='/'||op==='%')&&(!B||A)) {
+          if(y===0n) fail(l,'Division by zero')
+          if(op==='/') return A&&!B?sol(x/y):x/y
+          if(same) return A?sol(x%y):x%y
+        }
+      }
+      fail(l,'Type mismatch for '+op)
+    }
+    // Each invocation owns its operand stack. Control blocks propagate RETURN.
+    function vm(code,e,expression=false) {
+      const stack=[]
+      const pop=()=>stack.pop()
+      const args=n=>stack.splice(stack.length-n,n)
+      const branch=(body,scope=new Map())=>vm(body,[scope,...e])
+      for(const [id,l,a,b,c] of code) {
+        tick(l)
+        const push=v=>stack.push(limit(v,l))
+        switch(names[id]) {
+          case 'CONST':push(literal({type:a,v:b,symbol:c}));break
+          case 'LOAD':push(lookup(e,a,l).get(a));break
+          case 'LIST':push(makeList(args(a),l));break
+          case 'NEG':push(negate(pop(),l));break
+          case 'NOT':push(!bool(pop(),l));break
+          case 'BINARY':{const y=pop();push(binary(pop(),a,y,l));break}
+          case 'AND':push(bool(pop(),l)&&bool(vm(a,e,true),l));break
+          case 'OR':push(bool(pop(),l)||bool(vm(a,e,true),l));break
+          case 'CALL':push(invoke(a,args(b),l));break
+          case 'FORK':push(extend(pop(),a,l));break
+          case 'TAPE':push(makeTape(pop(),a,b,l));break
+          case 'BIND':
+            if(e[0].has(a)) fail(l,'Duplicate declaration '+a)
+            e[0].set(a,pop());break
+          case 'STORE':lookup(e,a,l).set(a,pop());break
+          case 'DROP':pop();break
+          case 'RETURN':
+            if(!depth) fail(l,'send is only valid inside cook')
+            return {v:pop()}
+          case 'IF':{
+            const r=branch(bool(pop(),l)?a:b)
+            if(r) return r
+            break
+          }
+          case 'LOOP':
+            while(bool(vm(a,e,true),l)) {const r=branch(b);if(r)return r}
+            break
+          case 'SCAN':{
+            const list=pop()
+            if(!Array.isArray(list)) fail(l,'scan requires list')
+            for(const item of list) {
+              tick(l)
+              const r=branch(b,new Map([[a,item]]))
+              if(r) return r
+            }
+            break
+          }
+          case 'REPLAY':{
+            const r=replay({line:l,source:a,rules:b},e)
+            if(r) return r
+            break
+          }
+          default:throw Error('Unknown opcode')
+        }
+      }
+      if(expression) return pop()
+    }
+    function evaluate(t,e) {
+      if(useVM) return vm(t,e,true)
+      tick(t.line)
+      return limit(value(t,e),t.line)
+    }
+    function limit(v,line) {
+      const n=isSol(v)?v.lamports:lib.isToken(v)?v.raw:v
+      if(typeof n==='bigint'&&(n>10n**60n||n< -(10n**60n))) fail(line,'Number too large')
+      return v
+    }
+    function value(t,e) {
+      const {line:l,name:n,op,v}=t
+      const ev=x=>evaluate(x,e)
+      switch(t.kind) {
+        case 'fork':return extend(ev(t.start),t.moves,l)
+        case 'tape':return makeTape(ev(t.start),t.symbol,t.moves,l)
+        case 'literal':return literal(t)
+        case 'var': return lookup(e,n,l).get(n)
+        case 'list':return makeList(t.items.map(ev),l)
+        case 'unary':return op==='!'?!bool(ev(t.arg),l):negate(ev(t.arg),l)
+        case 'binary': {
+          const a=ev(t.left)
+          if(op==='&&') return bool(a,l)&&bool(ev(t.right),l)
+          if(op==='||') return bool(a,l)||bool(ev(t.right),l)
+          return binary(a,op,ev(t.right),l)
+        }
+        case 'call':return invoke(n,t.args.map(ev),l)
+      }
+    }
+    function negate(a,l) {
+      return binary(lib.isToken(a)?lib.token(a.symbol,0n):isSol(a)?sol(0n):0n,'-',a,l)
+    }
+    function makeList(items,l) {
+      if(items.some(Array.isArray)) fail(l,'Nested lists are unsupported')
+      return items
+    }
+    function extend(base,moves,l) {
+      activity?.add('fork')
+      if(!isTape(base)) fail(l,'fork requires tape')
+      for(const _ of base.points) tick(l)
+      const suffix=makeTape(sol(base.points.at(-1)),base.symbol,moves,l,true)
+      return {kind:'tape',symbol:base.symbol,points:base.points.concat(suffix.points.slice(1))}
+    }
+    function makeTape(start,symbol,moves,l,continuation=false) {
+      if(!isSol(start)||(!continuation&&start.lamports<=0n)) fail(l,'Opening price must be positive SOL')
+      const points=[start.lamports]
+      for(const move of moves) {
+        tick(move.line)
+        const next=points.at(-1)*BigInt(10000+move.bps)/10000n
+        if(next>10n**60n) fail(move.line,'Price too large')
+        points.push(next)
+      }
+      return {kind:'tape',symbol,points}
+    }
+    function literal(t) {
+      const v=t.v
+      if(t.type==='SOL'||t.type==='token') {
+        const [a,b='']=v.split('.')
+        const raw=BigInt(a)*unit+BigInt(b.padEnd(9,'0'))
+        return t.symbol?lib.token(t.symbol,raw):sol(raw)
+      }
+      if(t.type==='int') return BigInt(v)
+      if(t.type==='str') return JSON.parse(v)
+      if(t.type==='ticker') return v
+      return t.type==='based'
+    }
+    function invoke(n,args,l) {
+      activity?.add('call:'+n)
+      if(n==='shill') {
+        const parts=[]
+        for(const a of args) {
+          const part=show(a)
+          printed+=part.length+1
+          if(printed>30000) fail(l,'Output too long')
+          parts.push(part)
+        }
+        output.push(parts.join(' '))
+        return true
+      }
+      if(functions.has(n)) {
+        const {count,fn}=functions.get(n)
+        if(args.length!==count) fail(l,n+' expects '+count+' argument')
+        return fn(args,l)
+      }
+      const f=funcs.get(n)
+      if(!f||args.length!==f.params.length) fail(l,'Check function name and argument count for '+n)
+      if(++depth>100) fail(l,'Recursion exceeds 100 calls')
+      const local=new Map(f.params.map((p,i)=>[p,args[i]]))
+      const result=execute(f.body,[local,...globals])
+      depth--
+      if(!result) fail(l,'Function '+n+' must send a value')
+      return result.v
+    }
+    function replay(t,e) {
+      const tape=evaluate(t.source,e)
+      if(!isTape(tape)) fail(t.line,'replay requires tape')
+      const {symbol,points}=tape
+      const rules=t.rules.map(rule=>{
+        if(!rule.level) return rule
+        const level=evaluate(rule.level,e)
+        if(!isSol(level)||level.lamports<=0n) fail(rule.line,'reclaim requires a positive SOL threshold')
+        return {...rule,threshold:level.lamports}
+      })
+      let peak=points[0], prev=peak
+      const frames=[]
+      for(const [idx,price] of points.entries()) {
+        tick(t.line)
+        const lastPeak=peak, high=price>peak
+        if(high) peak=price
+        const frame={price:String(price),events:[]}
+        frames.push(frame)
+        for(const rule of rules) {
+          tick(rule.line)
+          const event=rule.event
+          const hit=event==='each' || (event==='open'&&idx===0) ||
+            (event==='close'&&idx===points.length-1) || (event==='ath'&&high) ||
+            (event==='reclaim'&&prev<rule.threshold&&price>=rule.threshold) ||
+            (event==='dip'&&(lastPeak-prev)*10000n<lastPeak*BigInt(rule.bps)
+              && (peak-price)*10000n>=peak*BigInt(rule.bps))
+          if(!hit) continue
+          activity?.add('event:'+event)
+          frame.events.push(event)
+          const context=new Map([
+            ['ticker',symbol],['step',BigInt(idx)],['price',sol(price)],
+            ['peak',sol(peak)],['entry',sol(points[0])],['prev',sol(prev)],
+            ['dd', (peak-price)*10000n/peak]
+          ])
+          const result=execute(rule.body,[context,...e])
+          if(result) { trace={symbol,frames}; return result }
+        }
+        prev=price
+      }
+      trace={symbol,frames}
+    }
+    function execute(body,e) {
+      if(useVM) return vm(body,e)
+      for(const t of body) {
+        const {kind:k,line:l,name:n}=t
+        tick(l)
+        const ev=x=>evaluate(x,e)
+        const branch=(b,scope=new Map())=>execute(b,[scope,...e])
+        if(k==='cook') continue
+        if(k==='replay') {
+          const result=replay(t,e)
+          if(result) return result
+          continue
+        }
+        if(k==='bullish') {
+          const r=branch(bool(ev(t.test),l)?t.body:t.alt)
+          if(r) return r
+        } else if(k==='grind') {
+          while(bool(ev(t.test),l)) {const r=branch(t.body); if(r) return r}
+        } else if(k==='scan') {
+          const items=ev(t.items)
+          if(!Array.isArray(items)) fail(l,'scan requires list')
+          for(const a of items) {
+            tick(l)
+            const r=branch(t.body,new Map([[n,a]]))
+            if(r) return r
+          }
+        } else {
+          const v=ev(t.value)
+          if(k==='send') {
+            if(!depth) fail(l,'send is only valid inside cook')
+            return {v}
+          }
+          if(k==='bag') {
+            if(e[0].has(n)) fail(l,'Duplicate declaration '+n)
+            e[0].set(n,v)
+          }
+          if(k==='set') lookup(e,n,l).set(n,v)
+        }
+      }
+    }
+    for(const f of useVM?program.functions:program.filter(t=>t.kind==='cook')) {
+      if(f.name==='shill'||functions.has(f.name)||funcs.has(f.name)) fail(f.line,'Function name already in use')
+      funcs.set(f.name,f)
+    }
+    execute(useVM?program.main:program,globals)
+    return {output:output.join('\n'),trace}
+  }
+  const run=source=>inspect(source).output
+  const guide=[
+    [/^Index outside tape/,'E206','Step outside tape','Use a step from 0 through ticks(chart) - 1.','The next candle has not dropped yet.'],
+    [/^Invalid SMA window/,'E207','Invalid moving average window','Choose a window between 1 and the number of quotes.','Even a chart needs a little history.'],
+    [/^Duplicate declaration/,'E106','Duplicate variable','Use assignment without bag to update a variable.','Same ticker. Second launch.'],
+    [/^Price cannot fall/,'E208','Drop exceeds 100%','Use -100% for a complete loss.','The floor has a floor.'],
+    [/^Function .* must send/,'E107','Missing return value','End each function path with send and a value.','The dev forgot to send.'],
+    [/^Output too long/,'E302','Output limit reached','Print a summary instead of every step.','The group chat is full.'],
+    [/^Insufficient SOL/,'E201','Insufficient SOL','Check cash() or buy fewer tokens.','Your conviction exceeds your balance.'],
+    [/^Sale exceeds position/,'E202','Insufficient tokens','Check holdings() before selling.','The imaginary part of your portfolio is not liquid.'],
+    [/^Type or ticker mismatch/,'E203','Mismatched assets','Use matching symbols or convert with worth().','Same dog. Different coin.'],
+    [/^Division by zero/,'E204','Division by zero','Check the denominator before dividing.','Liquidity has left the chat.'],
+    [/^Limit of 100,000 steps|^Recursion exceeds/,'E301','Execution limit reached','Check loop conditions and recursive calls.','Still waiting for a listing?'],
+    [/^Expected ;/,'E101','Missing semicolon','End the preceding statement with ;','The semicolon took profits early.'],
+    [/^Unknown variable/,'E102','Unknown variable','Declare the variable with bag before reading it.','Variable missing. Dev status unknown.'],
+    [/^(?:Percentages allow|A decimal|Number too long)/,'E103','Invalid decimal','Check the unit and decimal precision.','Too many zeros. Wrong side.'],
+    [/^Event unknown/,'E104','Unknown event','Use open, ath, dip, reclaim, each or close.','The roadmap promised that event.'],
+    [/^snapshot/i,'E401','Missing snapshot','Load the required snapshot before running.','Even oracles need data.'],
+    [/^Type/,'E205','Type mismatch','Check both operands and units.','Conviction is not a data type.'],
+    [/^Check function name|^\w+ expects \d+ argument/,'E105','Invalid function call','Check the function name and argument count.','One too many bags?']
+  ]
+  function diagnostic(source,error,{humor=true}={}) {
+    const m=/^L(\d+) · (.*)/.exec(error.message)
+    if(!m) return error.message
+    const row=Number(m[1]),lines=source.split('\n')
+    const [,code,title,fix,joke]=guide.find(([re])=>re.test(m[2]))||
+      [null,'E100','Invalid program','Check syntax, values and scope.','Rito needs a coffee.']
+    // The runtime reports a source line, so underline the statement line, not a guessed token.
+    let at=row
+    if(code==='E101' && at>1 && !lines[at-1]?.trim()) {
+      while(at>1&&!lines[at-1]?.trim())at--
+    }
+    const line=(lines[at-1]||'').replace(/\t/g,'  ').trimEnd().slice(0,180)
+    const margin=String(at).padStart(3)+' | '
+    const indent=line.length-line.trimStart().length
+    const pointer=' '.repeat(margin.length+indent)+'^'.repeat(Math.max(1,line.length-indent))
+    const reason=code==='E100'?m[2]:title
+    const detail=code==='E201'?m[2].slice('Insufficient SOL. '.length):''
+    const hint=code==='E102'?'Declare '+m[2].slice('Unknown variable: '.length)+' with bag before reading it.':fix
+    return [code+' · '+reason,'',margin+line,pointer,'',
+      ...(detail?[detail]:[]),'Hint > '+hint,...(humor?['Rito > '+joke]:[])].join('\n')
+  }
+  // Optional static pass. Check all branches, including paths that are never taken.
+  function check(source) {
+    const program=compile(source)
+    const calls=new Map(Array.from(lib.functions,([n,d])=>[n,d.count]))
+    calls.set('shill',-1)
+    for(const f of program.functions) {
+      if(calls.has(f.name)) fail(f.line,'Function name already in use: '+f.name)
+      calls.set(f.name,f.params.length)
+    }
+    const globals=new Set()
+    let instructions=0
+    function visit(code,scopes,inFunction,local=new Set()){
+      const env=[local,...scopes]
+      for(const [id,l,a,b] of code){
+        const action=names[id]
+        instructions++
+        const nested=(child,vars=[])=>visit(child,env,inFunction,new Set(vars))
+        switch(action){
+          case 'BIND':
+            if(local.has(a)) fail(l,'Duplicate declaration '+a)
+            local.add(a)
+            break
+          case 'LOAD': case 'STORE':
+            if(!env.some(scope=>scope.has(a))) fail(l,'Unknown variable: '+a)
+            break
+          case 'CALL':
+            if(!calls.has(a)|| (calls.get(a)!==-1&&calls.get(a)!==b))
+              fail(l,'Check function name and argument count for '+a)
+            break
+          case 'RETURN':if(!inFunction) fail(l,'send is only valid inside cook');break
+          case 'IF':case 'LOOP':nested(a);nested(b);break
+          case 'OR':case 'AND':nested(a);break
+          case 'SCAN':nested(b,[a]);break
+          case 'REPLAY':
+            nested(a)
+            for(const rule of b){
+              if(rule.level) nested(rule.level)
+              nested(rule.body,['step','price','prev','ticker','entry','peak','dd'])
+            }
+            break
+        }
+      }
+    }
+    visit(program.main,[],false,globals)
+    for(const f of program.functions)visit(f.body,[globals],true,new Set(f.params))
+    return {format:program.format,functions:program.functions.length,instructions}
+  }
+  return {lex,parse,run,inspect,diagnostic,compile,check,opcodes:[...names]}
+})()
+if(typeof module!=='undefined') module.exports=Ritel
+
+// R22 codes describe deterministic fictional paths, not random market samples.
+function Challenge(lang) {
+  const names=['A','B','C']
+  const fields=['price','entry','prev','peak','step','dd']
+  function validate(rule) {
+    if(rule.length>120||/[;{}\n\r]/.test(rule)||rule.includes('//'))throw Error('RULE')
+    const nodes=lang.parse('bag rule = '+rule+';')
+    function walk(t){
+      if(t.kind==='literal'&&['int','SOL','based','rekt'].includes(t.type))return
+      if(t.kind==='var'&&fields.includes(t.name))return
+      if(t.kind==='binary'){walk(t.left);walk(t.right);return}
+      if(t.kind==='unary'){walk(t.arg);return}
+      throw Error('RULE')
+    }
+    if(nodes.length!==1)throw Error('RULE')
+    walk(nodes[0].value)
+  }
+  function paths(code) {
+    if(!/^[0-9]{4}$/.test(code)) throw Error('CODE')
+    const [a,b,c,d]=code.split('').map(Number)
+    const opening=[50+a*10,20+b*5,-(5+c)]
+    const shock=-(22+d*3)
+    const tails=[[shock,-(40+b),-100],[shock,80+c*10,30+a*5],[15+d*5,30+b*5,-(8+a*2)]]
+    const alternatives=[tails[(a+d)%3],tails[(a+d+1)%3],tails[(a+d+2)%3]]
+    const fmt=xs=>xs.map(n=>(n>=0?'+':'')+n+'%').join(', ')
+    const base='bag gm = tape $RITEL [1 SOL, '+fmt(opening)+'];'
+    return {base,branches:alternatives.map((moves,i)=>'bag '+names[i]+' = fork gm ['+fmt(moves)+'];')}
+  }
+  const quotes=code=>lang.inspect(code).trace.frames.map(f=>BigInt(f.price))
+  function preview(seed){
+    return quotes(paths(seed).base+'\nreplay gm { each => shill(price); }')
+  }
+  function play(seed,rule) {
+    validate(rule)
+    const {base,branches}=paths(seed)
+    const head=['// R22-'+seed,base,...branches,'',
+      'cook exitStep(t) {','  replay t {','    each => {',
+      '      bullish step >= 3 && ('+rule+') {','        send step;','      }','    }',
+      '    close => send step;','  }','}',''].join('\n')
+    const lines=names.map(n=>'shill("'+n+'", exitStep('+n+'), quote('+n+', exitStep('+n+')) - 1 SOL, quote('+n+', ticks('+n+')-1) - 1 SOL);')
+    const source=head+'// branch, exit step, rule PnL, hold PnL\n'+lines.join('\n')+'\n'
+    const outputs=lang.run(source).split('\n')
+    const rows=names.map((name,i)=>{
+      const tape=quotes(head+'replay '+name+' { each => shill(price); }')
+      const step=Number(outputs[i].split(' ')[1])
+      const net=tape[step]-tape[0], hold=tape.at(-1)-tape[0]
+      return {name,tape,step,net,hold}
+    })
+    return {seed,rule,source,rows}
+  }
+  return {paths,preview,play}
+}
+if(typeof module!=='undefined')module.exports=Challenge
+
+// Strict parser for simple UTC CSVs and an optional attributed history file.
+const LocalSeries=(()=>{
+  function valid(ok){if(!ok)throw Error('Invalid local series')}
+  function instant(s){
+    valid(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.000)?Z$/.test(s))
+    const ms=Date.parse(s)
+    valid(Number.isSafeInteger(ms)&&new Date(ms).toISOString()===s.replace(/(?:\.000)?Z$/,'.000Z'))
+    return ms/1000
+  }
+  function csv(text){
+    valid(typeof text==='string'&&text.length<=150000)
+    const lines=text.trim().split(/\r?\n/)
+    valid(lines.shift()==='close_utc,close_usdt'&&lines.length>=2&&lines.length<=1200)
+    let last=-Infinity
+    const rows=lines.map(line=>{
+      const fields=line.split(',')
+      valid(fields.length===2&&/^\d{1,7}(?:\.\d{1,8})?$/.test(fields[1]))
+      const time=instant(fields[0])
+      const [whole,frac='']=fields[1].split('.')
+      const price=Number(whole)*1e8+Number(frac.padEnd(8,'0'))
+      valid(time>last&&price>0&&Number.isSafeInteger(price))
+      last=time
+      return [time,price]
+    })
+    return {venue:'Local CSV',symbol:'LOCAL',interval:'UTC',rows}
+  }
+  function archive(text){
+    valid(typeof text==='string'&&text.length<=400000)
+    const file=JSON.parse(text)
+    valid(file?.format==='ritel-cm-1'&&file.license==='CC BY-NC 4.0'&&file.series?.length===3)
+    return ['PNUT','MELANIA','BOME'].map((symbol,i)=>{
+      const row=file.series[i]
+      valid(row?.symbol===symbol)
+      function metric(items){
+        valid(Array.isArray(items)&&items.length>=2&&items.length<=2000)
+        let last=-Infinity
+        return items.map(pair=>{
+          valid(Array.isArray(pair)&&pair.length===2&&typeof pair[0]==='string'&&/^\d{4}-\d\d-\d\d$/.test(pair[0]))
+          const t=instant(pair[0]+'T00:00:00Z')
+          valid(t>last&&Number.isFinite(pair[1])&&pair[1]>0&&pair[1]<1e15)
+          last=t
+          return [t,pair[1]]
+        })
+      }
+      return {symbol,cap:metric(row.cap),usd:metric(row.usd)}
+    })
+  }
+  return {csv,archive}
+})()
+if(typeof module!=='undefined')module.exports=LocalSeries
+
+function Club(lang,challenge,markets){
+ const game=challenge(lang)
+ const amount=x=>Number(x)/1e9
+ function duel(seed,a,b){
+   const lhs=game.play(seed,a),rhs=game.play(seed,b)
+   const totals=[0,0],wins=[0,0]
+   const rows=lhs.rows.map((x,i)=>{
+     const y=rhs.rows[i]
+     const raw=[x.net,y.net]
+     if(x.net!==y.net)wins[x.net>y.net?0:1]++
+     const net=raw.map(amount)
+     return {name:x.name,series:x.tape.map(amount),net,steps:[x.step,y.step],hold:amount(x.hold)}
+   })
+   for(const [i,r] of [lhs,rhs].entries())totals[i]=amount(r.rows.reduce((s,q)=>s+q.net,0n))
+   return {rows,wins,totals,programs:[lhs.source,rhs.source],winner:Math.sign(wins[0]-wins[1])}
+ }
+ function metrics(rows){
+   let top=0,peak=0,trough=0,dd=0
+   rows.forEach(([,x],i)=>{
+     if(x>rows[top][1])top=i
+     const drop=1-x/rows[top][1]
+     if(drop>dd){dd=drop;peak=top;trough=i}
+   })
+   return {dd,peak,trough,top}
+ }
+ // Execute only over the selected window. A signal at close i exits at the next close.
+ function backtest(m,from,to,threshold){
+   if(![from,to,threshold].every(Number.isInteger)||from<0||to>=m.rows.length||to<=from||threshold<1||threshold>100)throw Error('RANGE')
+   const rows=m.rows.slice(from,to+1)
+   const src=[
+    '// '+m.symbol+' / '+m.venue+' / USDT · price units = 0.00000001 USDT',
+    'bag closes = ['+rows.map(r=>r[1]).join(', ')+'];',
+    'cook simulate(data) {','  bag peak = 0;','  bag step = 0;','  bag pending = rekt;',
+    '  scan price in data {','    bullish pending { send step; }',
+    '    bullish price > peak { peak = price; }',
+    '    bag dd = (peak - price) * 10000 / peak;',
+    '    pending = dd >= '+threshold*100+';',
+    '    step = step + 1;','  }','  send step - 1;','}',
+    'shill(simulate(closes));'].join('\n')
+   const i=Number(lang.run(src))
+   // A last-close exit can be either a fill or the end of the series.
+   // Compare integer price units exactly, as in the exported Ritel program.
+   const peakBefore=BigInt(Math.max(...rows.slice(0,i).map(row=>row[1])))
+   const prior=BigInt(rows[i-1][1])
+   const signal=(peakBefore-prior)*100n>=BigInt(threshold)*peakBefore?i-1:null
+   return {src,rows,i,signal,net:rows[i][1]/rows[0][1]-1,hold:rows.at(-1)[1]/rows[0][1]-1,...metrics(rows)}
+ }
+ function hidden(index,start,size,step){
+   const market=markets[index]
+   if(!market||![start,size,step].every(Number.isInteger)||start<0||size<2||step<0||step>=size||start+size>market.rows.length)throw Error('WINDOW')
+   const shown=market.rows.slice(start,start+step+1)
+   return shown.map(r=>100*r[1]/shown[0][1])
+ }
+ function profile(records){
+   const n=records.length
+   const count=fn=>records.filter(fn).length
+   const early=count(r=>r.at<r.last)
+   const better=count(r=>r.ret>r.hold+1e-9)
+   const worse=count(r=>r.ret<r.hold-1e-9)
+   const positive=count(r=>r.ret>0)
+   const style=n<3?'pending':early/n<=.25?'holder':early/n>=.75?'runner':'flex'
+   return {n,early,better,worse,positive,style}
+ }
+ const lessons=[
+  ['shill("...");','shill("gm");','gm','shill'],
+  ['bag n = 3;\nshill(n);','bag n = 3;\nshill(n * 2);','6','bag'],
+  ['bag q = 1 $RITEL;\nshill(worth(q, 0.5 SOL));','bag q = 4 $RITEL;\nshill(worth(q, 0.5 SOL));','2.00 SOL','worth'],
+  ['bag t = tape $RITEL [1 SOL, +100%, -50%];\nshill(quote(t, 1));','bag t = tape $RITEL [1 SOL, +100%, -50%];\nshill(quote(t, 2));','1.00 SOL','quote'],
+  ['bag t = tape $RITEL [1 SOL, +100%, -25%];\nreplay t { open => shill(step); }','bag t = tape $RITEL [1 SOL, +100%, -25%];\nreplay t { dip 25% => shill(step); }','2','dip'],
+  ['bag gm = tape $RITEL [1 SOL, +100%];\nbag alt = fork gm [-10%];\nshill(quote(alt, 2));','bag gm = tape $RITEL [1 SOL, +100%];\nbag alt = fork gm [-75%];\nshill(quote(alt, 2));','0.50 SOL','fork'],
+  ['bag t = tape $RITEL [1 SOL, +100%, -40%];\nshill(ticks(t));','bag t = tape $RITEL [1 SOL, +100%, -40%];\nshill(maxDD(t));','4000','maxDD'],
+  ['bag w = portfolio(3 SOL);\nshill(cash(w));','bag w = portfolio(3 SOL);\nw = buy(w, 4 $RITEL, 0.5 SOL);\nshill(cash(w));','1.00 SOL','buy']
+ ]
+ function grade(i,src){
+   lang.check(src)
+   const activity=new Set()
+   const actual=lang.inspect(src,null,'vm',activity).output,lesson=lessons[i]
+   const required=['call:shill','operator:*','call:worth','call:quote','event:dip','fork','call:maxDD','call:buy']
+   const tokens=lang.lex(src).map(t=>t.v)
+   const includes=part=>tokens.join(' ').includes(part)
+   const needs=[()=>includes('shill ('),()=>includes('bag n = 3')&&includes('*')&&tokens.filter(x=>x==='n').length>1,
+     ()=>includes('4 $RITEL')&&includes('worth ('),()=>includes('quote ( t , 2 )'),
+     ()=>includes('dip 25 %')&&includes('shill ( step )'),()=>includes('fork gm [ - 75 % ]'),
+     ()=>includes('maxDD ( t )'),()=>includes('buy ( w , 4 $RITEL , 0.5 SOL )')&&includes('cash ( w )')]
+   return {actual,pass:lesson[2]===actual&&activity.has(required[i])&&needs[i]()}
+ }
+ return {duel,metrics,backtest,hidden,profile,lessons,grade}
+}
+if(typeof module!=='undefined')module.exports=Club
+
+// Keep program text in structured messages, separate from the worker script.
+const editorJob=(()=>{
+  const script="// Only this host adapter performs I/O. Ritel programs never receive fetch.\nconst SolanaRead=(()=>{\n  const endpoint='https://api.mainnet-beta.solana.com'\n  function check(ok,reason){if(!ok) throw Error(reason)}\n  function validateMint(s) {\n    const alphabet='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'\n    check(typeof s==='string'&&s.length>=32&&s.length\u003c=44,'Mint must be a Solana public address')\n    let n=0n\n    for(const ch of s){\n      const index=alphabet.indexOf(ch)\n      check(index>=0,'Invalid mint character')\n      n=n*58n+BigInt(index)\n    }\n    let bytes=s.match(/^1*/)[0].length\n    while(n){bytes++;n>>=8n}\n    check(bytes===32,'Mint address must be 32 bytes')\n    return s\n  }\n  function validate(s) {\n    check(s?.format==='ritel-snapshot-1'&&Number.isSafeInteger(s.slot)&&s.slot>=0,'Invalid snapshot or slot')\n    const result={format:s.format,slot:s.slot}\n    if(s.mint!==undefined){\n      result.mint=validateMint(s.mint)\n      check(typeof s.amount==='string'&&/^(0|[1-9][0-9]{0,19})$/.test(s.amount)&&BigInt(s.amount)\u003c=18446744073709551615n,'Invalid supply')\n      check(Number.isInteger(s.decimals)&&s.decimals>=0&&s.decimals\u003c=255,'Invalid decimals')\n      result.amount=s.amount\n      result.decimals=s.decimals\n    } else check(s.amount===undefined&&s.decimals===undefined,'Missing mint')\n    return Object.freeze(result)\n  }\n  async function read(mint='',request=globalThis.fetch) {\n    const method=mint?'getTokenSupply':'getSlot'\n    const params=mint?[validateMint(mint)]:[]\n    params.push({commitment:'finalized'})\n    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),9000)\n    try {\n      const response=await request(endpoint,{\n        method:'POST',headers:{'Content-Type':'application/json'},\n        body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),\n        signal:ctrl.signal,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'\n      })\n      check(response.ok,'Solana RPC HTTP '+response.status)\n      const text=await response.text()\n      check(text.length\u003c=65536,'RPC response too long')\n      const r=JSON.parse(text)\n      check(r?.id===1&&r.jsonrpc==='2.0','Unexpected RPC response')\n      if(r.error) throw Error('RPC '+r.error.code+' · '+String(r.error.message).slice(0,150))\n      const data={format:'ritel-snapshot-1'}\n      if(!mint) return validate({...data,slot:r.result})\n      const {context,value}=r.result||{}\n      return validate({...data,slot:context?.slot,mint,amount:value?.amount,decimals:value?.decimals})\n    } catch(e) {\n      if(ctrl.signal.aborted) throw Error('Solana RPC timeout (9 seconds)')\n      throw e\n    } finally {clearTimeout(timer)}\n  }\n  return {read,validate,validateMint}\n})()\nif(typeof module!=='undefined') module.exports=SolanaRead\n\n// RVM1: numeric opcodes, stack expressions and structured control blocks.\n// The compiler emits only JSON-compatible operands, never executable JS.\nfunction RitelCompiler(parse) {\n  const names='CONST LOAD LIST NEG NOT BINARY AND OR CALL TAPE DROP BIND STORE RETURN IF LOOP SCAN REPLAY FORK'.split(' ')\n  const op=Object.fromEntries(names.map((name,i)=>[name,i]))\n  function expr(t,code=[]) {\n    const emit=(name,...args)=>code.push([op[name],t.line,...args])\n    switch(t.kind) {\n      case 'literal':emit('CONST',t.type,t.v,t.symbol||null);break\n      case 'var':emit('LOAD',t.name);break\n      case 'list':for(const item of t.items) expr(item,code);emit('LIST',t.items.length);break\n      case 'unary':expr(t.arg,code);emit(t.op==='!'?'NOT':'NEG');break\n      case 'binary':\n        expr(t.left,code)\n        if(t.op==='&&'||t.op==='||') emit(t.op==='&&'?'AND':'OR',expr(t.right))\n        else { expr(t.right,code);emit('BINARY',t.op) }\n        break\n      case 'call':for(const arg of t.args) expr(arg,code);emit('CALL',t.name,t.args.length);break\n      case 'fork':expr(t.start,code);emit('FORK',t.moves);break\n      case 'tape':expr(t.start,code);emit('TAPE',t.symbol,t.moves);break\n      default:throw Error('Unknown expression '+t.kind)\n    }\n    return code\n  }\n  function block(body) {\n    const out=[]\n    for(const t of body) {\n      const emit=(name,...args)=>out.push([op[name],t.line,...args])\n      switch(t.kind) {\n        case 'cook':break\n        case 'bullish':expr(t.test,out);emit('IF',block(t.body),block(t.alt));break\n        case 'grind':emit('LOOP',expr(t.test),block(t.body));break\n        case 'scan':expr(t.items,out);emit('SCAN',t.name,block(t.body));break\n        case 'replay':\n          emit('REPLAY',expr(t.source),t.rules.map(r=>({\n            line:r.line,event:r.event,bps:r.bps,level:r.level?expr(r.level):null,body:block(r.body)\n          })))\n          break\n        default:\n          expr(t.value,out)\n          emit(({bag:'BIND',set:'STORE',expr:'DROP',send:'RETURN'})[t.kind],t.name||null)\n      }\n    }\n    return out\n  }\n  function compile(source) {\n    const ast=parse(source)\n    const functions=ast.filter(t=>t.kind==='cook').map(t=>({name:t.name,params:t.params,line:t.line,body:block(t.body)}))\n    return {format:'RVM1',functions,main:block(ast)}\n  }\n  return {compile,names}\n}\nif(typeof module!=='undefined') module.exports=RitelCompiler\n\n// Immutable paper portfolios. Token quantities use 10^-9 units, independent of mint metadata.\nfunction RitelStandard({sol,isSol,unit,fail,show,isTape,tick,snapshot}) {\n  const token=(symbol,raw)=>({kind:'token',symbol,raw})\n  const isToken=x=>x?.kind==='token'\n  const isBook=x=>x?.kind==='portfolio'\n  const special=x=>isBook(x)||isToken(x)\n  const functions=new Map()\n  const def=(name,count,fn)=>functions.set(name,{count,fn})\n  function requireType(ok,line,reason) { if(!ok) fail(line,reason) }\n  function book(x,l) { requireType(isBook(x),l,'Expected portfolio'); return x }\n  function symbol(x,l) { requireType(typeof x==='string'&&/^\\$[A-Z][A-Z0-9_]*$/.test(x),l,'Expected ticker'); return x }\n  function money(x,l) { requireType(isSol(x)&&x.lamports>=0n,l,'Expected nonnegative SOL amount'); return x.lamports }\n  function pos(b,s,l) {\n    return book(b,l).positions.get(symbol(s,l))||{qty:0n,cost:0n,price:0n}\n  }\n  function update(b,s,p,delta=0n,gain=0n,l) {\n    requireType(b.positions.size\u003c128||b.positions.has(s),l,'Maximum of 128 positions')\n    const positions=new Map(b.positions)\n    if(p.qty) positions.set(s,p)\n    else positions.delete(s)\n    return {...b,cash:b.cash+delta,realized:b.realized+gain,positions}\n  }\n  function nav(b,l) {\n    let sum=book(b,l).cash\n    for(const p of b.positions.values()) {tick(l);sum+=p.price*p.qty/unit}\n    return sum\n  }\n  def('portfolio',1,([start],l)=>{\n    const initial=money(start,l)\n    return {kind:'portfolio',initial,cash:initial,positions:new Map(),realized:0n}\n  })\n  for(const side of ['buy','sell']) def(side,3,([b,q,quote],l)=>{\n    requireType(isToken(q)&&q.raw>0n,l,'Token quantity must be positive')\n    const s=q.symbol,p=pos(b,s,l),price=money(quote,l)\n    const product=price*q.raw\n    if(side==='buy') {\n      requireType(price>0n,l,'Buy price must be positive')\n      const cost=(product+unit-1n)/unit\n      if(b.cash\u003ccost) fail(l,'Insufficient SOL. Need '+show(sol(cost))+', have '+show(sol(b.cash))+'.')\n      return update(b,s,{qty:p.qty+q.raw,cost:p.cost+cost,price},-cost,0n,l)\n    }\n    requireType(q.raw\u003c=p.qty,l,'Sale exceeds position '+s)\n    const cost=p.cost*q.raw/p.qty, proceeds=product/unit\n    return update(b,s,{qty:p.qty-q.raw,cost:p.cost-cost,price},proceeds,proceeds-cost,l)\n  })\n  def('mark',3,([b,s,x],l)=>{\n    const p=pos(b,s,l)\n    requireType(p.qty>0n,l,'Position not open')\n    return update(b,s,{...p,price:money(x,l)},0n,0n,l)\n  })\n  def('holdings',2,([b,s],l)=>token(s,pos(b,s,l).qty))\n  def('cash',1,([b],l)=>sol(book(b,l).cash))\n  def('equity',1,([b],l)=>sol(nav(b,l)))\n  def('realized',1,([b],l)=>sol(book(b,l).realized))\n  def('pnlTotal',1,([b],l)=>sol(nav(b,l)-b.initial))\n  def('unrealized',1,([b],l)=>sol(nav(b,l)-b.initial-b.realized))\n  // LIBRARY\n  function chain(l,mint=false) {\n    requireType(snapshot,l,'Snapshot not loaded')\n    if(mint) requireType(snapshot.mint,l,'Snapshot requires a mint')\n    return snapshot\n  }\n  def('slot',0,(_,l)=>BigInt(chain(l).slot))\n  def('mint',0,(_,l)=>chain(l,true).mint)\n  def('supplyRaw',0,(_,l)=>BigInt(chain(l,true).amount))\n  def('mintDecimals',0,(_,l)=>BigInt(chain(l,true).decimals))\n  def('supplyText',0,(_,l)=>{\n    const {amount,decimals:d}=chain(l,true)\n    if(!d) return amount\n    const digits=amount.padStart(d+1,'0')\n    return digits.slice(0,-d)+'.'+digits.slice(-d)\n  })\n  function integer(x,l) {requireType(typeof x==='bigint',l,'Expected integer');return x}\n  function series(t,l) {requireType(isTape(t),l,'Expected tape');return t.points}\n  // Retrospective measures for one token. Never expose these to a blind Arena rule.\n  function report(t,i,l) {\n    const prices=series(t,l)\n    requireType(integer(i,l)>=0n && i\u003cprices.length,l,'Index outside tape')\n    let best=prices[0],bestAt=0n,under=0n\n    for(const [j,x] of prices.entries()){\n      tick(l)\n      if(x>best){best=x;bestAt=BigInt(j)}\n      if(j>0 && j\u003c=i && x\u003cprices[0]) under++\n    }\n    return {best,bestAt,gap:best-prices[Number(i)],under:i?under*10000n/i:0n}\n  }\n  def('peakStep',1,([t],l)=>report(t,0n,l).bestAt)\n  def('regret',2,([t,i],l)=>sol(report(t,i,l).gap))\n  def('hopium',2,([t,i],l)=>report(t,i,l).under)\n  def('roast',2,([t,i],l)=>{\n    const {gap,bestAt}=report(t,i,l)\n    if(!gap) return 'Sold the top. Please submit a bug report.'\n    if(t.points[Number(i)]===0n) return 'Your screenshot is now the most valuable asset.'\n    if(i\u003cbestAt) return 'You sold. The chart took that personally.'\n    return 'The exit was right there. You took a screenshot.'\n  })\n  def('devLeft',1,([t],l)=>{\n    const arr=series(t,l)\n    for(const _ of arr) tick(l)\n    return {kind:'tape',symbol:t.symbol,points:arr.concat(0n)}\n  })\n  def('ticks',1,([t],l)=>BigInt(series(t,l).length))\n  def('quote',2,([t,i],l)=>{\n    const arr=series(t,l)\n    requireType(integer(i,l)>=0n&&i\u003carr.length,l,'Index outside tape')\n    return sol(arr[Number(i)])\n  })\n  def('sma',2,([t,n],l)=>{\n    const arr=series(t,l)\n    requireType(integer(n,l)>0n&&n\u003c=arr.length,l,'Invalid SMA window')\n    let total=0n\n    for(let i=arr.length-Number(n);i\u003carr.length;i++){tick(l);total+=arr[i]}\n    return sol(total/n)\n  })\n  def('maxDD',1,([t],l)=>{\n    let high=0n,worst=0n\n    for(const x of series(t,l)){\n      tick(l)\n      if(x>high) high=x\n      const dd=(high-x)*10000n/high\n      if(dd>worst) worst=dd\n    }\n    return worst\n  })\n  def('roiBps',2,([start,end],l)=>{\n    const base=money(start,l)\n    requireType(base>0n,l,'Capital must be positive')\n    return (money(end,l)-base)*10000n/base\n  })\n  def('fee',2,([x,bps],l)=>{\n    requireType(integer(bps,l)>=0n&&bps\u003c=10000n,l,'Fee outside 0–10000 bps')\n    return sol((money(x,l)*bps+9999n)/10000n)\n  })\n  def('worth',2,([q,price],l)=>{\n    requireType(isToken(q)&&q.raw>=0n,l,'Negative or invalid token quantity')\n    return sol(q.raw*money(price,l)/unit)\n  })\n  def('basis',2,([b,s],l)=>sol(pos(b,s,l).cost))\n  def('avgEntry',2,([b,s],l)=>{\n    const p=pos(b,s,l)\n    requireType(p.qty>0n,l,'Position not open')\n    return sol(p.cost*unit/p.qty)\n  })\n  def('split',2,([fund,n],l)=>{\n    const sum=money(fund,l)\n    requireType(integer(n,l)>0n&&n\u003c=1000n,l,'Recipient count must be 1–1000')\n    return Array.from({length:Number(n)},(_,i)=>{tick(l);return sol(sum/n+(BigInt(i)\u003csum%n?1n:0n))})\n  })\n  function combine(a,op,b,l) {\n    if(isToken(a)&&isToken(b)&&a.symbol===b.symbol) {\n      const x=a.raw,y=b.raw\n      switch(op) {\n        case '+':return token(a.symbol,x+y)\n        case '-':return token(a.symbol,x-y)\n        case '==':return x===y\n        case '!=':return x!==y\n        case '\u003c':return x\u003cy\n        case '\u003c=':return x\u003c=y\n        case '>':return x>y\n        case '>=':return x>=y\n      }\n    }\n    if(op==='*'&&isToken(b)&&typeof a==='bigint') return token(b.symbol,b.raw*a)\n    if(isToken(a)&&typeof b==='bigint') {\n      if(op==='*') return token(a.symbol,a.raw*b)\n      if(op==='/') { if(!b) fail(l,'Division by zero');return token(a.symbol,a.raw/b) }\n    }\n    fail(l,'Type or ticker mismatch for '+op)\n  }\n  return {functions,token,isToken,isBook,special,combine}\n}\nif(typeof module!=='undefined') module.exports=RitelStandard\n\n// Ritel 5 — lexer, recursive descent parser and tree-walking interpreter.\nconst Ritel = (() => {\n  const standard=typeof RitelStandard==='function'?RitelStandard:require('./stdlib')\n  const keywords = new Set('bag cook send bullish bearish scan in grind based rekt SOL'.split(' '))\n  function fail(line, message) { throw Error('L' + line + ' · ' + message) }\n  function lex(source) {\n    if (source.length > 50000) fail(1,'Source exceeds 50,000 characters')\n    const pattern = /\\/\\/[^\\n]*|\\s+|\"(?:[^\"\\\\\\n\\r]|\\\\[\"\\\\nrt])*\"|\\$[A-Z][A-Z0-9_]*|[a-zA-Z_]\\w*|\\d+(?:\\.\\d+)?|=>|==|!=|>=|\u003c=|&&|\\|\\||[+*/%!=\u003c>(){},;\\[\\]-]/y\n    let line=1, pos=0\n    const tokens=[]\n    while(pos\u003csource.length) {\n      pattern.lastIndex=pos\n      const m=pattern.exec(source)\n      if(!m) fail(line,'Invalid character or string near '+source.slice(pos,pos+12))\n      pos=pattern.lastIndex\n      const v=m[0]\n      if(/^\\s/.test(v)) { line+=v.split('\\n').length-1; continue }\n      if(v.startsWith('//')) continue\n      const k=keywords.has(v)?v:/^[a-zA-Z_]/.test(v)?'id':/^\\d/.test(v)?'num':\n        v.startsWith('\"')?'str':v.startsWith('$')?'ticker':v\n      tokens.push({k,v,line})\n    }\n    tokens.push({k:'EOF',line})\n    return tokens\n  }\n  function parse(source) {\n    const ts=lex(source)\n    let i=0\n    const at=k=>ts[i].k===k\n    function take(k) {\n      if(!at(k)) fail(ts[i].line,'Expected '+k+', found '+(ts[i].v??'end of file'))\n      return ts[i++].v\n    }\n    const eat=k=>at(k)&&!!take(k)\n    function list(end,item) {\n      const items=[]\n      if(!at(end)) do { items.push(item()) } while(eat(','))\n      take(end)\n      return items\n    }\n    const priority=new Map([['||',1],['&&',2],['==',3],['!=',3],['\u003c',4],['>',4],['\u003c=',4],['>=',4],['+',5],['-',5],['*',6],['/',6],['%',6]])\n    // Percent notation is local to tape moves and dip rules. Elsewhere % is modulo.\n    function percent() {\n      const line=ts[i].line\n      const raw=take('num')\n      const [whole,frac='']=raw.split('.')\n      if(whole.length>6 || frac.length>2) fail(line,'Percentages allow six whole digits and two decimal places')\n      take('%')\n      return Number(whole)*100+Number(frac.padEnd(2,'0'))\n    }\n    function fork(line) {\n      const start={kind:'var',name:take('id'),line}\n      take('[')\n      return {kind:'fork',start,line,moves:changes(true)}\n    }\n    function tape(line) {\n      const symbol=take('ticker')\n      take('[')\n      const start=expr()\n      return {kind:'tape',line,symbol,start,moves:changes(false)}\n    }\n    function changes(first) {\n      const moves=[]\n      while(first||eat(',')) {\n        first=false\n        const row=ts[i].line\n        const sign=eat('-')?-1:eat('+')?1:0\n        if(!sign) fail(row,'Tape changes must be signed + or -')\n        const bps=sign*percent()\n        if(bps \u003c -10000) fail(row,'Price cannot fall by more than 100%')\n        moves.push({line:row,bps})\n      }\n      take(']')\n      return moves\n    }\n    function expr(min=1) {\n      const {line,k,v}=ts[i]\n      let x\n      if(eat('-')||eat('!')) x={kind:'unary',line,op:k,arg:expr(7)}\n      else if(eat('(')) { x=expr(); take(')') }\n      else if(eat('[')) x={kind:'list',line,items:list(']',()=>expr())}\n      else if(v==='fork' && ts[i+1].k==='id') { i++; x=fork(line) }\n      else if(v==='tape' && ts[i+1].k==='ticker') { i++; x=tape(line) }\n      else if(eat('id')) x=eat('(')?{kind:'call',line,name:v,args:list(')',()=>expr())}:{kind:'var',line,name:v}\n      else if(eat('num')) {\n        const sol=eat('SOL')\n        const symbol=!sol&&at('ticker')?take('ticker'):null\n        if(v.includes('.')&&!sol&&!symbol) fail(line,'A decimal requires a SOL or token unit')\n        if(v.length>30 || (v.split('.')[1]||'').length>9) fail(line,'Number too long or more than nine decimal places')\n        x={kind:'literal',line,type:symbol?'token':sol?'SOL':'int',v,symbol}\n      } else if(eat('ticker')||eat('str')||eat('based')||eat('rekt')) x={kind:'literal',line,type:k,v}\n      else fail(line,'Incomplete expression near '+(v??'end of file'))\n      while(priority.get(ts[i].k)>=min) {\n        const op=ts[i++]\n        x={kind:'binary',line:op.line,op:op.k,left:x,right:expr(priority.get(op.k)+1)}\n      }\n      return x\n    }\n    function block() {\n      take('{')\n      const body=[]\n      while(!at('}')) {\n        if(at('EOF')) fail(ts[i].line,'Missing closing }')\n        body.push(stmt())\n      }\n      take('}')\n      return body\n    }\n    function stmt(top=false) {\n      const {line,k}=ts[i]\n      if(ts[i].v==='replay' && ts[i+1].k==='id') {\n        i++\n        const source=expr(), rules=[]\n        take('{')\n        while(!at('}')) {\n          const row=ts[i].line\n          const event=take('id')\n          if(!['open','each','ath','dip','reclaim','close'].includes(event))\n            fail(row,'Event unknown: '+event)\n          const rule={line:row,event}\n          if(event==='dip') {\n            rule.bps=percent()\n            if(rule.bps\u003c1||rule.bps>10000) fail(row,'Dip threshold must be 0.01% to 100%')\n          }\n          if(event==='reclaim') rule.level=expr()\n          take('=>')\n          rule.body=at('{')?block():[stmt()]\n          rules.push(rule)\n        }\n        take('}')\n        if(!rules.length) fail(line,'replay requires at least one event')\n        return {kind:'replay',line,source,rules}\n      }\n      if(eat('cook')) {\n        if(!top) fail(line,'cook is only valid at top level')\n        const name=take('id')\n        take('(')\n        const params=list(')',()=>take('id'))\n        if(new Set(params).size!==params.length) fail(line,'Duplicate parameter')\n        return {kind:k,line,name,params,body:block()}\n      }\n      if(eat('bullish')||eat('grind')) {\n        const test=expr(),body=block()\n        return {kind:k,line,test,body,alt:k==='bullish'&&eat('bearish')?block():[]}\n      }\n      if(eat('scan')) {\n        const name=take('id')\n        take('in')\n        return {kind:k,line,name,items:expr(),body:block()}\n      }\n      let kind='expr',name\n      if(eat('bag')) {kind=k;name=take('id');take('=')}\n      else if(eat('send')) kind=k\n      else if(at('id')&&ts[i+1].k==='=') {kind='set';name=take('id');take('=')}\n      const value=expr()\n      take(';')\n      return {kind,line,name,value}\n    }\n    const program=[]\n    while(!at('EOF')) program.push(stmt(true))\n    return program\n  }\n  const unit=1000000000n\n  const sol=n=>({lamports:n})\n  const isSol=x=>typeof x==='object'&&x!==null&&'lamports' in x\n  const isTape=x=>x!=null && typeof x==='object' && x.kind==='tape'\n  function show(x) {\n    if(lib.isToken(x)) return show(sol(x.raw)).replace(/ SOL$/,()=> ' '+x.symbol)\n    if(lib.isBook(x)) return 'Portfolio('+show(sol(x.cash))+', '+x.positions.size+(x.positions.size===1?' position)':' positions)')\n    if(isTape(x)) return x.symbol+' ['+x.points.length+' ticks]'\n    if(isSol(x)) {\n      const n=x.lamports, a=n\u003c0n?-n:n\n      return (n\u003c0n?'-':'')+a/unit+'.'+String(a%unit).padStart(9,'0').replace(/0{1,7}$/,'')+' SOL'\n    }\n    if(typeof x==='boolean') return x?'based':'rekt'\n    if(Array.isArray(x)) return '['+x.map(show).join(', ')+']'\n    return String(x)\n  }\n  const lib=standard({sol,isSol,unit,fail,show,isTape})\n  const {compile,names}=(typeof RitelCompiler==='function'?RitelCompiler:require('./compiler'))(parse)\n  function inspect(source,snapshot=null,engine='vm',activity=null) {\n    if(snapshot!==null) snapshot=(typeof SolanaRead!=='undefined'?SolanaRead:require('./solana')).validate(snapshot)\n    const useVM=engine==='vm'\n    if(!useVM&&engine!=='tree') throw Error('Unknown engine')\n    const {functions}=standard({sol,isSol,unit,fail,show,isTape,tick,snapshot})\n    let trace=null\n    const program=useVM?compile(source):parse(source), funcs=new Map(), globals=[new Map()], output=[]\n    let fuel=100000, depth=0, printed=0\n    function tick(l) { if(--fuel\u003c0) fail(l,'Limit of 100,000 steps reached. Check grind.') }\n    function lookup(env,name,l) {\n      for(const scope of env) if(scope.has(name)) return scope\n      fail(l,'Unknown variable: '+name)\n    }\n    function bool(v,l) { if(typeof v!=='boolean') fail(l,'Condition must be based or rekt'); return v }\n    function binary(a,op,b,l) {\n      activity?.add('operator:'+op)\n      if(lib.special(a)||lib.special(b)) return lib.combine(a,op,b,l)\n      const A=isSol(a),B=isSol(b), x=A?a.lamports:a, y=B?b.lamports:b\n      if(isTape(a)||isTape(b)) fail(l,'Use replay to read a tape')\n      if(Array.isArray(a)||Array.isArray(b)) fail(l,'Use scan to read a list')\n      const same=A===B&&typeof x===typeof y\n      if(same && op==='==') return x===y\n      if(same && op==='!=') return x!==y\n      if(typeof x==='bigint'&&typeof y==='bigint') {\n        if(same) {\n          if(op==='\u003c') return x\u003cy\n          if(op==='>') return x>y\n          if(op==='\u003c=') return x\u003c=y\n          if(op==='>=') return x>=y\n          if(op==='+') return A?sol(x+y):x+y\n          if(op==='-') return A?sol(x-y):x-y\n        }\n        if(op==='*'&&!(A&&B)) return A||B?sol(x*y):x*y\n        if((op==='/'||op==='%')&&(!B||A)) {\n          if(y===0n) fail(l,'Division by zero')\n          if(op==='/') return A&&!B?sol(x/y):x/y\n          if(same) return A?sol(x%y):x%y\n        }\n      }\n      fail(l,'Type mismatch for '+op)\n    }\n    // Each invocation owns its operand stack. Control blocks propagate RETURN.\n    function vm(code,e,expression=false) {\n      const stack=[]\n      const pop=()=>stack.pop()\n      const args=n=>stack.splice(stack.length-n,n)\n      const branch=(body,scope=new Map())=>vm(body,[scope,...e])\n      for(const [id,l,a,b,c] of code) {\n        tick(l)\n        const push=v=>stack.push(limit(v,l))\n        switch(names[id]) {\n          case 'CONST':push(literal({type:a,v:b,symbol:c}));break\n          case 'LOAD':push(lookup(e,a,l).get(a));break\n          case 'LIST':push(makeList(args(a),l));break\n          case 'NEG':push(negate(pop(),l));break\n          case 'NOT':push(!bool(pop(),l));break\n          case 'BINARY':{const y=pop();push(binary(pop(),a,y,l));break}\n          case 'AND':push(bool(pop(),l)&&bool(vm(a,e,true),l));break\n          case 'OR':push(bool(pop(),l)||bool(vm(a,e,true),l));break\n          case 'CALL':push(invoke(a,args(b),l));break\n          case 'FORK':push(extend(pop(),a,l));break\n          case 'TAPE':push(makeTape(pop(),a,b,l));break\n          case 'BIND':\n            if(e[0].has(a)) fail(l,'Duplicate declaration '+a)\n            e[0].set(a,pop());break\n          case 'STORE':lookup(e,a,l).set(a,pop());break\n          case 'DROP':pop();break\n          case 'RETURN':\n            if(!depth) fail(l,'send is only valid inside cook')\n            return {v:pop()}\n          case 'IF':{\n            const r=branch(bool(pop(),l)?a:b)\n            if(r) return r\n            break\n          }\n          case 'LOOP':\n            while(bool(vm(a,e,true),l)) {const r=branch(b);if(r)return r}\n            break\n          case 'SCAN':{\n            const list=pop()\n            if(!Array.isArray(list)) fail(l,'scan requires list')\n            for(const item of list) {\n              tick(l)\n              const r=branch(b,new Map([[a,item]]))\n              if(r) return r\n            }\n            break\n          }\n          case 'REPLAY':{\n            const r=replay({line:l,source:a,rules:b},e)\n            if(r) return r\n            break\n          }\n          default:throw Error('Unknown opcode')\n        }\n      }\n      if(expression) return pop()\n    }\n    function evaluate(t,e) {\n      if(useVM) return vm(t,e,true)\n      tick(t.line)\n      return limit(value(t,e),t.line)\n    }\n    function limit(v,line) {\n      const n=isSol(v)?v.lamports:lib.isToken(v)?v.raw:v\n      if(typeof n==='bigint'&&(n>10n**60n||n\u003c -(10n**60n))) fail(line,'Number too large')\n      return v\n    }\n    function value(t,e) {\n      const {line:l,name:n,op,v}=t\n      const ev=x=>evaluate(x,e)\n      switch(t.kind) {\n        case 'fork':return extend(ev(t.start),t.moves,l)\n        case 'tape':return makeTape(ev(t.start),t.symbol,t.moves,l)\n        case 'literal':return literal(t)\n        case 'var': return lookup(e,n,l).get(n)\n        case 'list':return makeList(t.items.map(ev),l)\n        case 'unary':return op==='!'?!bool(ev(t.arg),l):negate(ev(t.arg),l)\n        case 'binary': {\n          const a=ev(t.left)\n          if(op==='&&') return bool(a,l)&&bool(ev(t.right),l)\n          if(op==='||') return bool(a,l)||bool(ev(t.right),l)\n          return binary(a,op,ev(t.right),l)\n        }\n        case 'call':return invoke(n,t.args.map(ev),l)\n      }\n    }\n    function negate(a,l) {\n      return binary(lib.isToken(a)?lib.token(a.symbol,0n):isSol(a)?sol(0n):0n,'-',a,l)\n    }\n    function makeList(items,l) {\n      if(items.some(Array.isArray)) fail(l,'Nested lists are unsupported')\n      return items\n    }\n    function extend(base,moves,l) {\n      activity?.add('fork')\n      if(!isTape(base)) fail(l,'fork requires tape')\n      for(const _ of base.points) tick(l)\n      const suffix=makeTape(sol(base.points.at(-1)),base.symbol,moves,l,true)\n      return {kind:'tape',symbol:base.symbol,points:base.points.concat(suffix.points.slice(1))}\n    }\n    function makeTape(start,symbol,moves,l,continuation=false) {\n      if(!isSol(start)||(!continuation&&start.lamports\u003c=0n)) fail(l,'Opening price must be positive SOL')\n      const points=[start.lamports]\n      for(const move of moves) {\n        tick(move.line)\n        const next=points.at(-1)*BigInt(10000+move.bps)/10000n\n        if(next>10n**60n) fail(move.line,'Price too large')\n        points.push(next)\n      }\n      return {kind:'tape',symbol,points}\n    }\n    function literal(t) {\n      const v=t.v\n      if(t.type==='SOL'||t.type==='token') {\n        const [a,b='']=v.split('.')\n        const raw=BigInt(a)*unit+BigInt(b.padEnd(9,'0'))\n        return t.symbol?lib.token(t.symbol,raw):sol(raw)\n      }\n      if(t.type==='int') return BigInt(v)\n      if(t.type==='str') return JSON.parse(v)\n      if(t.type==='ticker') return v\n      return t.type==='based'\n    }\n    function invoke(n,args,l) {\n      activity?.add('call:'+n)\n      if(n==='shill') {\n        const parts=[]\n        for(const a of args) {\n          const part=show(a)\n          printed+=part.length+1\n          if(printed>30000) fail(l,'Output too long')\n          parts.push(part)\n        }\n        output.push(parts.join(' '))\n        return true\n      }\n      if(functions.has(n)) {\n        const {count,fn}=functions.get(n)\n        if(args.length!==count) fail(l,n+' expects '+count+' argument')\n        return fn(args,l)\n      }\n      const f=funcs.get(n)\n      if(!f||args.length!==f.params.length) fail(l,'Check function name and argument count for '+n)\n      if(++depth>100) fail(l,'Recursion exceeds 100 calls')\n      const local=new Map(f.params.map((p,i)=>[p,args[i]]))\n      const result=execute(f.body,[local,...globals])\n      depth--\n      if(!result) fail(l,'Function '+n+' must send a value')\n      return result.v\n    }\n    function replay(t,e) {\n      const tape=evaluate(t.source,e)\n      if(!isTape(tape)) fail(t.line,'replay requires tape')\n      const {symbol,points}=tape\n      const rules=t.rules.map(rule=>{\n        if(!rule.level) return rule\n        const level=evaluate(rule.level,e)\n        if(!isSol(level)||level.lamports\u003c=0n) fail(rule.line,'reclaim requires a positive SOL threshold')\n        return {...rule,threshold:level.lamports}\n      })\n      let peak=points[0], prev=peak\n      const frames=[]\n      for(const [idx,price] of points.entries()) {\n        tick(t.line)\n        const lastPeak=peak, high=price>peak\n        if(high) peak=price\n        const frame={price:String(price),events:[]}\n        frames.push(frame)\n        for(const rule of rules) {\n          tick(rule.line)\n          const event=rule.event\n          const hit=event==='each' || (event==='open'&&idx===0) ||\n            (event==='close'&&idx===points.length-1) || (event==='ath'&&high) ||\n            (event==='reclaim'&&prev\u003crule.threshold&&price>=rule.threshold) ||\n            (event==='dip'&&(lastPeak-prev)*10000n\u003clastPeak*BigInt(rule.bps)\n              && (peak-price)*10000n>=peak*BigInt(rule.bps))\n          if(!hit) continue\n          activity?.add('event:'+event)\n          frame.events.push(event)\n          const context=new Map([\n            ['ticker',symbol],['step',BigInt(idx)],['price',sol(price)],\n            ['peak',sol(peak)],['entry',sol(points[0])],['prev',sol(prev)],\n            ['dd', (peak-price)*10000n/peak]\n          ])\n          const result=execute(rule.body,[context,...e])\n          if(result) { trace={symbol,frames}; return result }\n        }\n        prev=price\n      }\n      trace={symbol,frames}\n    }\n    function execute(body,e) {\n      if(useVM) return vm(body,e)\n      for(const t of body) {\n        const {kind:k,line:l,name:n}=t\n        tick(l)\n        const ev=x=>evaluate(x,e)\n        const branch=(b,scope=new Map())=>execute(b,[scope,...e])\n        if(k==='cook') continue\n        if(k==='replay') {\n          const result=replay(t,e)\n          if(result) return result\n          continue\n        }\n        if(k==='bullish') {\n          const r=branch(bool(ev(t.test),l)?t.body:t.alt)\n          if(r) return r\n        } else if(k==='grind') {\n          while(bool(ev(t.test),l)) {const r=branch(t.body); if(r) return r}\n        } else if(k==='scan') {\n          const items=ev(t.items)\n          if(!Array.isArray(items)) fail(l,'scan requires list')\n          for(const a of items) {\n            tick(l)\n            const r=branch(t.body,new Map([[n,a]]))\n            if(r) return r\n          }\n        } else {\n          const v=ev(t.value)\n          if(k==='send') {\n            if(!depth) fail(l,'send is only valid inside cook')\n            return {v}\n          }\n          if(k==='bag') {\n            if(e[0].has(n)) fail(l,'Duplicate declaration '+n)\n            e[0].set(n,v)\n          }\n          if(k==='set') lookup(e,n,l).set(n,v)\n        }\n      }\n    }\n    for(const f of useVM?program.functions:program.filter(t=>t.kind==='cook')) {\n      if(f.name==='shill'||functions.has(f.name)||funcs.has(f.name)) fail(f.line,'Function name already in use')\n      funcs.set(f.name,f)\n    }\n    execute(useVM?program.main:program,globals)\n    return {output:output.join('\\n'),trace}\n  }\n  const run=source=>inspect(source).output\n  const guide=[\n    [/^Index outside tape/,'E206','Step outside tape','Use a step from 0 through ticks(chart) - 1.','The next candle has not dropped yet.'],\n    [/^Invalid SMA window/,'E207','Invalid moving average window','Choose a window between 1 and the number of quotes.','Even a chart needs a little history.'],\n    [/^Duplicate declaration/,'E106','Duplicate variable','Use assignment without bag to update a variable.','Same ticker. Second launch.'],\n    [/^Price cannot fall/,'E208','Drop exceeds 100%','Use -100% for a complete loss.','The floor has a floor.'],\n    [/^Function .* must send/,'E107','Missing return value','End each function path with send and a value.','The dev forgot to send.'],\n    [/^Output too long/,'E302','Output limit reached','Print a summary instead of every step.','The group chat is full.'],\n    [/^Insufficient SOL/,'E201','Insufficient SOL','Check cash() or buy fewer tokens.','Your conviction exceeds your balance.'],\n    [/^Sale exceeds position/,'E202','Insufficient tokens','Check holdings() before selling.','The imaginary part of your portfolio is not liquid.'],\n    [/^Type or ticker mismatch/,'E203','Mismatched assets','Use matching symbols or convert with worth().','Same dog. Different coin.'],\n    [/^Division by zero/,'E204','Division by zero','Check the denominator before dividing.','Liquidity has left the chat.'],\n    [/^Limit of 100,000 steps|^Recursion exceeds/,'E301','Execution limit reached','Check loop conditions and recursive calls.','Still waiting for a listing?'],\n    [/^Expected ;/,'E101','Missing semicolon','End the preceding statement with ;','The semicolon took profits early.'],\n    [/^Unknown variable/,'E102','Unknown variable','Declare the variable with bag before reading it.','Variable missing. Dev status unknown.'],\n    [/^(?:Percentages allow|A decimal|Number too long)/,'E103','Invalid decimal','Check the unit and decimal precision.','Too many zeros. Wrong side.'],\n    [/^Event unknown/,'E104','Unknown event','Use open, ath, dip, reclaim, each or close.','The roadmap promised that event.'],\n    [/^snapshot/i,'E401','Missing snapshot','Load the required snapshot before running.','Even oracles need data.'],\n    [/^Type/,'E205','Type mismatch','Check both operands and units.','Conviction is not a data type.'],\n    [/^Check function name|^\\w+ expects \\d+ argument/,'E105','Invalid function call','Check the function name and argument count.','One too many bags?']\n  ]\n  function diagnostic(source,error,{humor=true}={}) {\n    const m=/^L(\\d+) · (.*)/.exec(error.message)\n    if(!m) return error.message\n    const row=Number(m[1]),lines=source.split('\\n')\n    const [,code,title,fix,joke]=guide.find(([re])=>re.test(m[2]))||\n      [null,'E100','Invalid program','Check syntax, values and scope.','Rito needs a coffee.']\n    // The runtime reports a source line, so underline the statement line, not a guessed token.\n    let at=row\n    if(code==='E101' && at>1 && !lines[at-1]?.trim()) {\n      while(at>1&&!lines[at-1]?.trim())at--\n    }\n    const line=(lines[at-1]||'').replace(/\\t/g,'  ').trimEnd().slice(0,180)\n    const margin=String(at).padStart(3)+' | '\n    const indent=line.length-line.trimStart().length\n    const pointer=' '.repeat(margin.length+indent)+'^'.repeat(Math.max(1,line.length-indent))\n    const reason=code==='E100'?m[2]:title\n    const detail=code==='E201'?m[2].slice('Insufficient SOL. '.length):''\n    const hint=code==='E102'?'Declare '+m[2].slice('Unknown variable: '.length)+' with bag before reading it.':fix\n    return [code+' · '+reason,'',margin+line,pointer,'',\n      ...(detail?[detail]:[]),'Hint > '+hint,...(humor?['Rito > '+joke]:[])].join('\\n')\n  }\n  // Optional static pass. Check all branches, including paths that are never taken.\n  function check(source) {\n    const program=compile(source)\n    const calls=new Map(Array.from(lib.functions,([n,d])=>[n,d.count]))\n    calls.set('shill',-1)\n    for(const f of program.functions) {\n      if(calls.has(f.name)) fail(f.line,'Function name already in use: '+f.name)\n      calls.set(f.name,f.params.length)\n    }\n    const globals=new Set()\n    let instructions=0\n    function visit(code,scopes,inFunction,local=new Set()){\n      const env=[local,...scopes]\n      for(const [id,l,a,b] of code){\n        const action=names[id]\n        instructions++\n        const nested=(child,vars=[])=>visit(child,env,inFunction,new Set(vars))\n        switch(action){\n          case 'BIND':\n            if(local.has(a)) fail(l,'Duplicate declaration '+a)\n            local.add(a)\n            break\n          case 'LOAD': case 'STORE':\n            if(!env.some(scope=>scope.has(a))) fail(l,'Unknown variable: '+a)\n            break\n          case 'CALL':\n            if(!calls.has(a)|| (calls.get(a)!==-1&&calls.get(a)!==b))\n              fail(l,'Check function name and argument count for '+a)\n            break\n          case 'RETURN':if(!inFunction) fail(l,'send is only valid inside cook');break\n          case 'IF':case 'LOOP':nested(a);nested(b);break\n          case 'OR':case 'AND':nested(a);break\n          case 'SCAN':nested(b,[a]);break\n          case 'REPLAY':\n            nested(a)\n            for(const rule of b){\n              if(rule.level) nested(rule.level)\n              nested(rule.body,['step','price','prev','ticker','entry','peak','dd'])\n            }\n            break\n        }\n      }\n    }\n    visit(program.main,[],false,globals)\n    for(const f of program.functions)visit(f.body,[globals],true,new Set(f.params))\n    return {format:program.format,functions:program.functions.length,instructions}\n  }\n  return {lex,parse,run,inspect,diagnostic,compile,check,opcodes:[...names]}\n})()\nif(typeof module!=='undefined') module.exports=Ritel\n\n// R22 codes describe deterministic fictional paths, not random market samples.\nfunction Challenge(lang) {\n  const names=['A','B','C']\n  const fields=['price','entry','prev','peak','step','dd']\n  function validate(rule) {\n    if(rule.length>120||/[;{}\\n\\r]/.test(rule)||rule.includes('//'))throw Error('RULE')\n    const nodes=lang.parse('bag rule = '+rule+';')\n    function walk(t){\n      if(t.kind==='literal'&&['int','SOL','based','rekt'].includes(t.type))return\n      if(t.kind==='var'&&fields.includes(t.name))return\n      if(t.kind==='binary'){walk(t.left);walk(t.right);return}\n      if(t.kind==='unary'){walk(t.arg);return}\n      throw Error('RULE')\n    }\n    if(nodes.length!==1)throw Error('RULE')\n    walk(nodes[0].value)\n  }\n  function paths(code) {\n    if(!/^[0-9]{4}$/.test(code)) throw Error('CODE')\n    const [a,b,c,d]=code.split('').map(Number)\n    const opening=[50+a*10,20+b*5,-(5+c)]\n    const shock=-(22+d*3)\n    const tails=[[shock,-(40+b),-100],[shock,80+c*10,30+a*5],[15+d*5,30+b*5,-(8+a*2)]]\n    const alternatives=[tails[(a+d)%3],tails[(a+d+1)%3],tails[(a+d+2)%3]]\n    const fmt=xs=>xs.map(n=>(n>=0?'+':'')+n+'%').join(', ')\n    const base='bag gm = tape $RITEL [1 SOL, '+fmt(opening)+'];'\n    return {base,branches:alternatives.map((moves,i)=>'bag '+names[i]+' = fork gm ['+fmt(moves)+'];')}\n  }\n  const quotes=code=>lang.inspect(code).trace.frames.map(f=>BigInt(f.price))\n  function preview(seed){\n    return quotes(paths(seed).base+'\\nreplay gm { each => shill(price); }')\n  }\n  function play(seed,rule) {\n    validate(rule)\n    const {base,branches}=paths(seed)\n    const head=['// R22-'+seed,base,...branches,'',\n      'cook exitStep(t) {','  replay t {','    each => {',\n      '      bullish step >= 3 && ('+rule+') {','        send step;','      }','    }',\n      '    close => send step;','  }','}',''].join('\\n')\n    const lines=names.map(n=>'shill(\"'+n+'\", exitStep('+n+'), quote('+n+', exitStep('+n+')) - 1 SOL, quote('+n+', ticks('+n+')-1) - 1 SOL);')\n    const source=head+'// branch, exit step, rule PnL, hold PnL\\n'+lines.join('\\n')+'\\n'\n    const outputs=lang.run(source).split('\\n')\n    const rows=names.map((name,i)=>{\n      const tape=quotes(head+'replay '+name+' { each => shill(price); }')\n      const step=Number(outputs[i].split(' ')[1])\n      const net=tape[step]-tape[0], hold=tape.at(-1)-tape[0]\n      return {name,tape,step,net,hold}\n    })\n    return {seed,rule,source,rows}\n  }\n  return {paths,preview,play}\n}\nif(typeof module!=='undefined')module.exports=Challenge\n\nfunction Club(lang,challenge,markets){\n const game=challenge(lang)\n const amount=x=>Number(x)/1e9\n function duel(seed,a,b){\n   const lhs=game.play(seed,a),rhs=game.play(seed,b)\n   const totals=[0,0],wins=[0,0]\n   const rows=lhs.rows.map((x,i)=>{\n     const y=rhs.rows[i]\n     const raw=[x.net,y.net]\n     if(x.net!==y.net)wins[x.net>y.net?0:1]++\n     const net=raw.map(amount)\n     return {name:x.name,series:x.tape.map(amount),net,steps:[x.step,y.step],hold:amount(x.hold)}\n   })\n   for(const [i,r] of [lhs,rhs].entries())totals[i]=amount(r.rows.reduce((s,q)=>s+q.net,0n))\n   return {rows,wins,totals,programs:[lhs.source,rhs.source],winner:Math.sign(wins[0]-wins[1])}\n }\n function metrics(rows){\n   let top=0,peak=0,trough=0,dd=0\n   rows.forEach(([,x],i)=>{\n     if(x>rows[top][1])top=i\n     const drop=1-x/rows[top][1]\n     if(drop>dd){dd=drop;peak=top;trough=i}\n   })\n   return {dd,peak,trough,top}\n }\n // Execute only over the selected window. A signal at close i exits at the next close.\n function backtest(m,from,to,threshold){\n   if(![from,to,threshold].every(Number.isInteger)||from\u003c0||to>=m.rows.length||to\u003c=from||threshold\u003c1||threshold>100)throw Error('RANGE')\n   const rows=m.rows.slice(from,to+1)\n   const src=[\n    '// '+m.symbol+' / '+m.venue+' / USDT · price units = 0.00000001 USDT',\n    'bag closes = ['+rows.map(r=>r[1]).join(', ')+'];',\n    'cook simulate(data) {','  bag peak = 0;','  bag step = 0;','  bag pending = rekt;',\n    '  scan price in data {','    bullish pending { send step; }',\n    '    bullish price > peak { peak = price; }',\n    '    bag dd = (peak - price) * 10000 / peak;',\n    '    pending = dd >= '+threshold*100+';',\n    '    step = step + 1;','  }','  send step - 1;','}',\n    'shill(simulate(closes));'].join('\\n')\n   const i=Number(lang.run(src))\n   // A last-close exit can be either a fill or the end of the series.\n   // Compare integer price units exactly, as in the exported Ritel program.\n   const peakBefore=BigInt(Math.max(...rows.slice(0,i).map(row=>row[1])))\n   const prior=BigInt(rows[i-1][1])\n   const signal=(peakBefore-prior)*100n>=BigInt(threshold)*peakBefore?i-1:null\n   return {src,rows,i,signal,net:rows[i][1]/rows[0][1]-1,hold:rows.at(-1)[1]/rows[0][1]-1,...metrics(rows)}\n }\n function hidden(index,start,size,step){\n   const market=markets[index]\n   if(!market||![start,size,step].every(Number.isInteger)||start\u003c0||size\u003c2||step\u003c0||step>=size||start+size>market.rows.length)throw Error('WINDOW')\n   const shown=market.rows.slice(start,start+step+1)\n   return shown.map(r=>100*r[1]/shown[0][1])\n }\n function profile(records){\n   const n=records.length\n   const count=fn=>records.filter(fn).length\n   const early=count(r=>r.at\u003cr.last)\n   const better=count(r=>r.ret>r.hold+1e-9)\n   const worse=count(r=>r.ret\u003cr.hold-1e-9)\n   const positive=count(r=>r.ret>0)\n   const style=n\u003c3?'pending':early/n\u003c=.25?'holder':early/n>=.75?'runner':'flex'\n   return {n,early,better,worse,positive,style}\n }\n const lessons=[\n  ['shill(\"...\");','shill(\"gm\");','gm','shill'],\n  ['bag n = 3;\\nshill(n);','bag n = 3;\\nshill(n * 2);','6','bag'],\n  ['bag q = 1 $RITEL;\\nshill(worth(q, 0.5 SOL));','bag q = 4 $RITEL;\\nshill(worth(q, 0.5 SOL));','2.00 SOL','worth'],\n  ['bag t = tape $RITEL [1 SOL, +100%, -50%];\\nshill(quote(t, 1));','bag t = tape $RITEL [1 SOL, +100%, -50%];\\nshill(quote(t, 2));','1.00 SOL','quote'],\n  ['bag t = tape $RITEL [1 SOL, +100%, -25%];\\nreplay t { open => shill(step); }','bag t = tape $RITEL [1 SOL, +100%, -25%];\\nreplay t { dip 25% => shill(step); }','2','dip'],\n  ['bag gm = tape $RITEL [1 SOL, +100%];\\nbag alt = fork gm [-10%];\\nshill(quote(alt, 2));','bag gm = tape $RITEL [1 SOL, +100%];\\nbag alt = fork gm [-75%];\\nshill(quote(alt, 2));','0.50 SOL','fork'],\n  ['bag t = tape $RITEL [1 SOL, +100%, -40%];\\nshill(ticks(t));','bag t = tape $RITEL [1 SOL, +100%, -40%];\\nshill(maxDD(t));','4000','maxDD'],\n  ['bag w = portfolio(3 SOL);\\nshill(cash(w));','bag w = portfolio(3 SOL);\\nw = buy(w, 4 $RITEL, 0.5 SOL);\\nshill(cash(w));','1.00 SOL','buy']\n ]\n function grade(i,src){\n   lang.check(src)\n   const activity=new Set()\n   const actual=lang.inspect(src,null,'vm',activity).output,lesson=lessons[i]\n   const required=['call:shill','operator:*','call:worth','call:quote','event:dip','fork','call:maxDD','call:buy']\n   const tokens=lang.lex(src).map(t=>t.v)\n   const includes=part=>tokens.join(' ').includes(part)\n   const needs=[()=>includes('shill ('),()=>includes('bag n = 3')&&includes('*')&&tokens.filter(x=>x==='n').length>1,\n     ()=>includes('4 $RITEL')&&includes('worth ('),()=>includes('quote ( t , 2 )'),\n     ()=>includes('dip 25 %')&&includes('shill ( step )'),()=>includes('fork gm [ - 75 % ]'),\n     ()=>includes('maxDD ( t )'),()=>includes('buy ( w , 4 $RITEL , 0.5 SOL )')&&includes('cash ( w )')]\n   return {actual,pass:lesson[2]===actual&&activity.has(required[i])&&needs[i]()}\n }\n return {duel,metrics,backtest,hidden,profile,lessons,grade}\n}\nif(typeof module!=='undefined')module.exports=Club\n\n// Shared dispatcher for the CLI and offline editor workers.\nfunction executeRitel(lang,job) {\n  const {source,mode,snapshot}=job\n  if(mode==='grade')return Club(lang,Challenge,[]).grade(job.lesson,source)\n  if(mode==='ast')return {output:JSON.stringify(lang.parse(source),null,2)}\n  if(mode==='byte')return {output:lang.opcodes.map((n,i)=>i+' '+n).join(' · ')+'\\n\\n'+JSON.stringify(lang.compile(source),null,2)}\n  return lang.inspect(source,snapshot,mode||'vm')\n}\nif(typeof module!=='undefined')module.exports=executeRitel\n\nself.onmessage=({data})=>{\n  try{self.postMessage({result:executeRitel(Ritel,data)})}\n  catch(e){self.postMessage({error:Ritel.diagnostic(data.source,e)})}\n}"
+  let active
+  function stop(reason){
+    if(active)active.finish({error:reason})
+  }
+  function run(job,show){
+    stop()
+    const button=document.getElementById('stop')
+    button.disabled=false
+    button.onclick=()=>stop('Run cancelled')
+    let worker,timer,url
+    const current=active={finish}
+    function finish(message){
+      if(current!==active)return
+      active=null
+      clearTimeout(timer)
+      worker?.terminate()
+      if(url)URL.revokeObjectURL(url)
+      button.disabled=true
+      if(message.error!==undefined||message.result!==undefined)show(message)
+    }
+    try{
+      url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}))
+      worker=new Worker(url)
+      worker.onmessage=event=>finish(event.data)
+      worker.onerror=()=>finish({error:'Worker failed. Open this file in a browser that allows local workers.'})
+      timer=setTimeout(()=>finish({error:'Time limit reached. Try a shorter program.'}),3000)
+      worker.postMessage(job)
+    }catch(e){finish({error:'Cannot start editor worker. '+e.message})}
+  }
+  return {run,stop,script}
+})()
+
+const markets=[{"symbol":"RUGLAB","venue":"Ritel SIM","interval":"4h","rows":[[946684800,100000000],[946699200,103140000],[946713600,111731562],[946728000,127139344],[946742400,152885061],[946756800,167317410],[946771200,154601286],[946785600,110323477],[946800000,126375542],[946814400,82156739],[946828800,36535101],[946843200,10836310],[946857600,9765682],[946872000,9480524],[946886400,9316510],[946900800,9105025],[946915200,8849173],[946929600,8552725],[946944000,8367986],[946958400,10861645],[946972800,10509727],[946987200,10294277],[947001600,10027655],[947016000,9713789],[947030400,9525341],[947044800,9289112],[947059200,9008580],[947073600,8843722],[947088000,11508335],[947102400,11173442],[947116800,10981258],[947131200,10733081],[947145600,10432554],[947160000,10084106],[947174400,9867297],[947188800,9601866],[947203200,9291725],[947217600,12121984],[947232000,11809236],[947246400,11440787],[947260800,11219979],[947275200,10942845],[947289600,10613465],[947304000,10420299],[947318400,10174379],[947332800,9879322],[947347200,12921165],[947361600,12630438],[947376000,12278048],[947390400,11869189],[947404800,11615188],[947419200,11303900],[947433600,10939914],[947448000,10717833],[947462400,10442384],[947476800,13511400],[947491200,13251981],[947505600,12925982],[947520000,12538202],[947534400,12311260],[947548800,12021945],[947563200,11674510],[947577600,11476043],[947592000,11218979],[947606400,14553259],[947620800,14070090],[947635200,13770397],[947649600,13402727],[947664000,12972499],[947678400,12710454],[947692800,12385066],[947707200,12001128],[947721600,11771906],[947736000,15309363],[947750400,14851613],[947764800,14584283],[947779200,14243010],[947793600,13832811],[947808000,13599036],[947822400,13295777],[947836800,12927483],[947851200,12499583],[947865600,16296956],[947880000,15863456],[947894400,15355825],[947908800,15047172],[947923200,14663469],[947937600,14210367],[947952000,13940370],[947966400,13600224],[947980800,13194937],[947995200,17247102],[948009600,16845244],[948024000,16361785],[948038400,16086907],[948052800,15729777]]},{"symbol":"BOUNCE","venue":"Ritel SIM","interval":"4h","rows":[[946684800,100000000],[946699200,111270000],[946713600,107331042],[946728000,94365452],[946742400,73963641],[946756800,52196141],[946771200,61607105],[946785600,76694685],[946800000,100224614],[946814400,118405358],[946828800,136876593],[946843200,146170513],[946857600,133380593],[946872000,148999460],[946886400,141802786],[946900800,125296941],[946915200,98759048],[946929600,68420268],[946944000,81057491],[946958400,101265123],[946972800,131026942],[946987200,155371747],[947001600,180293375],[947016000,190209510],[947030400,174403099],[947044800,195593075],[947059200,187006539],[947073600,166061806],[947088000,131620587],[947102400,91765873],[947116800,107531249],[947131200,134811926],[947145600,175026323],[947160000,205288374],[947174400,239119898],[947188800,253323619],[947203200,229004551],[947217600,257836223],[947232000,247651692],[947246400,216719995],[947260800,172725836],[947275200,121184446],[947289600,142537145],[947304000,179325982],[947318400,233607956],[947332800,275026646],[947347200,316803193],[947361600,337015236],[947376000,306144640],[947390400,340738984],[947404800,328779045],[947419200,289161170],[947433600,226731273],[947448000,160072278],[947462400,188981331],[947476800,235319553],[947491200,307586187],[947505600,363474597],[947520000,420285676],[947534400,448949159],[947548800,409800792],[947563200,457911404],[947577600,435931656],[947592000,385319990],[947606400,303824812],[947620800,210580977],[947635200,249538457],[947649600,311823255],[947664000,403561656],[947678400,478664480],[947692800,555585861],[947707200,586309759],[947721600,537763310],[947736000,603262881],[947750400,576960619],[947764800,512514117],[947779200,406372443],[947793600,283444778],[947808000,332225624],[947822400,416610932],[947836800,541010956],[947851200,634714053],[947865600,739505343],[947880000,783653811],[947894400,708658141],[947908800,798090798],[947923200,766805638],[947937600,671261655],[947952000,535196917],[947966400,375654716],[947980800,441957773],[947995200,556159661],[948009600,724676038],[948024000,853378502],[948038400,983262710],[948052800,1046289849]]},{"symbol":"STAIRS","venue":"Ritel SIM","interval":"4h","rows":[[946684800,100000000],[946699200,101900000],[946713600,104743010],[946728000,108461386],[946742400,110424537],[946756800,103467791],[946771200,109841406],[946785600,114806237],[946800000,119409967],[946814400,121642933],[946828800,105500915],[946843200,109921403],[946857600,116934388],[946872000,119670652],[946886400,121465711],[946900800,126312192],[946915200,129154216],[946929600,119351411],[946944000,127228604],[946958400,133539142],[946972800,137171406],[946987200,140340065],[947001600,122334434],[947016000,127998518],[947030400,136728016],[947044800,140529054],[947059200,143255317],[947073600,147123210],[947088000,151080824],[947102400,140278545],[947116800,147727335],[947131200,155704611],[947145600,160624876],[947160000,162263249],[947174400,142158832],[947188800,149366284],[947203200,157626239],[947217600,162701803],[947232000,166574105],[947246400,171804531],[947260800,177182012],[947275200,165293098],[947289600,174797451],[947304000,181981626],[947318400,188532964],[947332800,191285545],[947347200,165117682],[947361600,174215666],[947376000,184616341],[947390400,188179436],[947404800,193486096],[947419200,200412898],[947433600,204100495],[947448000,191303393],[947462400,203145073],[947476800,212388173],[947491200,220968655],[947505600,225167059],[947520000,195354940],[947534400,203598918],[947548800,216649608],[947563200,221784203],[947577600,225177501],[947592000,234229636],[947606400,239570071],[947620800,221458573],[947635200,236141276],[947649600,247924725],[947664000,254742654],[947678400,260703632],[947692800,227333567],[947707200,237927311],[947721600,254225331],[947736000,261369062],[947750400,266518032],[947764800,273793974],[947779200,281241170],[947793600,261216798],[947808000,275165775],[947822400,290107276],[947836800,299361698],[947851200,302504995],[947865600,265115377],[947880000,278636261],[947894400,294128437],[947908800,303687611],[947923200,311006482],[947937600,320865387],[947952000,331004733],[947966400,308893616],[947980800,326747667],[947995200,340275020],[948009600,352627003],[948024000,357881145],[948038400,309030368],[948052800,326150650]]}]
+
+const C=Club(Ritel,Challenge,markets)
+const $=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+let tab=0
+
+const fmt=(v,d=2)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:d})
+const signed=(v,d=3)=>(v>0?'+':'')+fmt(v,d)
+const pct=v=>signed(v*100,2)+'%'
+const date=ts=>new Date(ts*1000).toISOString().slice(0,19).replace('T',' ')
+const stat=(label,value)=>'<div class=stat><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>'
+const btn=(id,label,main=false)=>'<button id="'+id+'" class="'+(main?'primary':'')+'">'+esc(label)+'</button>'
+const intro=(title,text)=>'<h1>'+title+'</h1><p>'+text+'</p>'
+function save(name,text,type='text/plain'){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+const msg=s=>$('message').textContent=s
+function chart(lines,note,markers=[],full=0){
+ const palette=['#c2f681','#d0abff','#ffab7d']
+ const flat=lines.flat(),lo=Math.min(...flat),hi=Math.max(...flat)
+ const x=i=>14+472*i/Math.max(1,(full||lines[0].length)-1)
+ const y=v=>hi===lo?90:152-122*(v-lo)/(hi-lo)
+ let html='<figure><svg viewBox="0 0 500 176" role="img" aria-label="'+esc(note)+'"><path d="M14 30H486 M14 91H486 M14 152H486" stroke="#42504b" stroke-dasharray="3 5"/>'
+ lines.forEach((s,i)=>{html+='<polyline fill="none" stroke="'+palette[i]+'" stroke-width="2.5" stroke-linejoin="round" points="'+s.map((n,j)=>x(j)+','+y(n)).join(' ')+'"/>'})
+ markers.forEach(([i,j,label],k)=>{const X=x(i),Y=y(lines[j][i]);html+='<circle cx="'+X+'" cy="'+Y+'" r="5" fill="'+palette[k%3]+'" stroke="#101514" stroke-width="2"/><text fill="#f3f3ef" font-family="monospace" font-size="14" x="'+Math.min(445,Math.max(18,X-5))+'" y="'+(Y-10)+'">'+esc(label)+'</text>'})
+ return html+'</svg><figcaption>'+esc(note)+'</figcaption></figure>'
+}
+const storageKey='ritel-club-3'
+let state={log:[],done:[]},persistent=true
+try{const s=JSON.parse(localStorage.getItem(storageKey));if(s&&Array.isArray(s.log)&&Array.isArray(s.done)){state.log=s.log.filter(r=>r&&['arena','time'].includes(r.mode)&&[r.at,r.last,r.ret,r.hold].every(Number.isFinite)&&r.last>0&&r.at>=0&&r.at<=r.last).slice(-300);state.done=[...new Set(s.done.filter(i=>Number.isInteger(i)&&i>=0&&i<8))]}}catch{persistent=false}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{persistent=false}footer()}
+function footer(){
+ $('footer').innerHTML='Hobby project • no transactions, fees or slippage. '+(persistent?'History saved in this browser.':'Storage unavailable. Session only.')+'<div class=actions>'+btn('clearData','Clear local progress')+'</div>'
+ $('clearData').onclick=()=>{if(confirm('Clear history and Academy progress here?')){state={log:[],done:[]};loadId++;archiveData=null;markets.length=3;market=0;start=0;end=markets[0].rows.length-1;arena.result=null;arena.locked=false;round=null;persist();render()}}
+}
+function record(entries){state.log.push(...entries);state.log=state.log.slice(-300);persist()}
+const tabs=['Arena','Graveyard','Time Machine','DNA','Wrapped','Academy']
+function render(){
+ editorJob.stop()
+ msg('');$('notice').textContent=''
+
+ $('tabs').innerHTML=tabs.map((v,i)=>'<button id="tab'+i+'" class="'+(tab===i?'active':'')+'" aria-pressed="'+(tab===i)+'">'+v+'</button>').join('')
+ tabs.forEach((_,i)=>$('tab'+i).onclick=()=>{tab=i;render()})
+ ;[arenaView,graveView,timeView,dnaView,wrapView,academyView][tab]()
+ footer()
+}
+
+const arena={seed:'5203',a:'dd >= 2500',b:'price >= 3 SOL',locked:false,result:null}
+function arenaView(){
+ const v=arena,r=v.result
+ const presets=['dd >= 2500','price >= 3 SOL','price < prev && dd >= 1500','rekt']
+ const pick=(side,title)=>'<div class=panel><h2>'+title+'</h2><select aria-label="Preset '+side+'" id="preset'+side+'"><option value="">'+'Choose preset'+'</option>'+presets.map((q,i)=>'<option value="'+i+'">'+['25% dip','3× price','15% dip & red','HODL'][i]+'</option>').join('')+'</select><label>'+'Sell rule'+'<input autocapitalize=off maxlength=120 spellcheck=false id="'+side+'" value="'+esc(v[side])+'"></label></div>'
+ const opening=/^\d{4}$/.test(v.seed)?Challenge(Ritel).preview(v.seed).map(amount=>Number(amount)/1e9):[]
+ $('view').innerHTML=intro('Two rules. Three endings.','Local duel for two people or two of your ideas. One fictional token costs 1 SOL per path. Win more paths to win the match.')+
+ '<section class=panel><div class=row><label>R22- <input id=seed inputmode=numeric maxlength=4 value="'+esc(v.seed)+'"></label>'+btn('fresh','New chart')+'</div><div id=plot></div></section>'+
+ (r?'':v.locked?'<p>'+'A is locked. Pass the phone to B or choose an opponent.'+'</p>'+pick('b','Player B'):pick('a','Player A · you'))+
+ (r?'': '<small>'+'Starting at step 3, sell on the first match. dd 2500 = 25% below peak. rekt = hold until the end.'+'</small>')+
+ '<div class=actions>'+btn('fight',r?'Rematch':v.locked?'Reveal results':'Lock A',true)+(v.locked&&!r?btn('cancel','Cancel'):'')+'</div><div id=duel></div>'
+ if(!r){
+  const box=document.createElement('details')
+  box.innerHTML='<summary>'+'Play across two phones'+'</summary><p>'+'Share the four chart digits. Each player locks A on their own phone. Exchange the codes below and paste the other code as your opponent. Codes contain readable rules.'+'</p>'+
+   (v.locked?'<label>'+'Your code'+'<input id=myCode readonly></label><label>'+'Opponent code'+'<input id=theirCode maxlength=150 autocapitalize=off spellcheck=false></label><div class=actions>'+btn('importCode','Use as B')+'</div><small id=inviteMsg role=status></small>':'')
+  $('view').appendChild(box)
+  if(v.locked){
+   $('myCode').value='R22-'+v.seed+'|'+v.a
+   $('myCode').onclick=()=>$('myCode').select()
+   $('importCode').onclick=()=>{
+    const input=$('theirCode').value.trim(),prefix='R22-'+v.seed+'|'
+    try{
+     if(!input.startsWith(prefix)) throw Error('SEED')
+     const rule=input.slice(prefix.length)
+     Challenge(Ritel).play(v.seed,rule)
+     v.b=$('b').value=rule;$('presetb').value=''
+     $('inviteMsg').textContent='B loaded. Tap Reveal results.'
+    }catch(e){$('inviteMsg').textContent='Check chart digits and opponent rule.'}
+   }
+  }
+ }
+ const draw=()=>{
+  const data=Challenge(Ritel).preview(v.seed).map(p=>Number(p)/1e9)
+  $('plot').innerHTML=r?chart(r.rows.map(z=>z.series),'Path A green · B violet · C orange / SOL'):chart([data],data.map(n=>fmt(n,4)).join(' → ')+' SOL    /    ?   ?   ?',[[3,0,'#3']],7)
+ }
+ if(opening.length)draw()
+ $('seed').disabled=v.locked||!!r
+ $('seed').oninput=()=>{v.seed=$('seed').value;if(/^\d{4}$/.test(v.seed))draw();else $('plot').textContent='Enter four digits'}
+ $('fresh').onclick=()=>{Object.assign(v,{seed:String(Math.floor(Math.random()*10000)).padStart(4,'0'),locked:false,result:null});render()}
+ if(!r){
+  const k=v.locked?'b':'a'
+  $(k).oninput=()=>{v[k]=$(k).value}
+  $('preset'+k).onchange=()=>{const i=$('preset'+k).value;if(i!=='')$(k).value=v[k]=presets[i]}
+  if(v.locked)$('cancel').onclick=()=>{v.locked=false;render()}
+ }
+ $('fight').onclick=()=>{
+  try{
+   if(r){v.locked=false;v.result=null}
+   else if(!v.locked){Challenge(Ritel).play(v.seed,v.a);v.locked=true}
+   else {
+    v.result=C.duel(v.seed,v.a,v.b)
+    record(v.result.rows.map(z=>({mode:'arena',at:z.steps[0]-3,last:3,ret:z.net[0],hold:z.hold})))
+   }
+   render()
+  }catch(e){msg(e.message==='CODE'?'Enter four digits.':'Check the rule. Example: dd >= 2500')}
+ }
+ if(!r)return
+ const winner=r.winner===0?'Tie':(r.winner>0?'A':'B')+' wins'
+ const text=['ritel_ Arena · R22-'+v.seed,winner+' · '+r.wins.join('–'),'A: '+v.a,'B: '+v.b,...r.rows.map(z=>z.name+' | '+signed(z.net[0],5)+' vs '+signed(z.net[1],5)+' SOL'),'Simulation / no fees'].join('\n')
+ $('duel').innerHTML='<section class=panel><h2>'+winner+' · '+r.wins.join('–')+'</h2><p>A · <code>'+esc(v.a)+'</code><br>B · <code>'+esc(v.b)+'</code></p><table><tr><th>'+'Path'+'</th><th>A / SOL</th><th>B / SOL</th><th>HODL</th></tr>'+r.rows.map(z=>'<tr><td>'+z.name+'</td><td>'+signed(z.net[0],5)+'</td><td>'+signed(z.net[1],5)+'</td><td>'+signed(z.hold,5)+'</td></tr>').join('')+'</table><details><summary>'+'When did they sell?'+'</summary>'+r.rows.map(z=>'<p>'+'Path '+z.name+' · A #'+z.steps[0]+' / B #'+z.steps[1]+'<br><small>'+z.series.map(x=>fmt(x,4)).join(' → ')+' SOL</small></p>').join('')+'</details><div class=stats>'+stat('Σ A · SOL',signed(r.totals[0],5))+stat('Σ B · SOL',signed(r.totals[1],5))+'</div><small>'+'PnL across three separate runs. One point per path won, zero for ties.'+'</small><div class=actions>'+btn('receipt','Receipt .txt')+btn('saveA','A.ritel')+btn('saveB','B.ritel')+'</div></section>'
+ $('receipt').onclick=()=>save('R22-'+v.seed+'.txt',text)
+ ;['A','B'].forEach((s,i)=>$('save'+s).onclick=()=>save('R22-'+v.seed+'-'+s+'.ritel',r.programs[i]))
+}
+let archiveData=null,asset=0,metric='cap',loadId=0
+function importPanel(){
+ const body=$('imports')
+ body.innerHTML='<h2>'+'Local data'+'</h2><label>'+'Open a USDT price CSV or Ritel-History-NC.json'+'<input type=file accept=".csv,.json" id=localfile></label>'+
+ '<small>'+'2–1200 CSV rows. Header close_utc,close_usdt. Use data you have permission to use. No uploads.'+'</small>'+
+ '<div id=loadMessage role=status></div><div id=cm></div>'+
+ (markets.length>3||archiveData?btn('unload','Clear local files'):'')
+ if($('unload')) $('unload').onclick=()=>{loadId++;markets.length=3;archiveData=null;market=0;start=0;end=markets[0].rows.length-1;round=null;render()}
+ $('localfile').onchange=async e=>{
+   const f=e.target.files[0],id=++loadId
+   if(!f)return
+   try{
+     if(f.size>400000)throw Error()
+     const text=await f.text()
+     if(id!==loadId||tab!==1)return
+     if(/\.json$/i.test(f.name)){
+       archiveData=LocalSeries.archive(text)
+       asset=0;metric='cap'
+     }else{
+       const local=LocalSeries.csv(text)
+       markets[3]=local
+       market=3;start=0;end=local.rows.length-1;round=null
+     }
+     render()
+     if(archiveData&&/\.json$/i.test(f.name))$('cm').scrollIntoView({block:'start'})
+   }catch{
+     if($('loadMessage'))$('loadMessage').textContent='Check the Ritel file or ascending UTC CSV with up to 8 decimal places.'
+   }
+ }
+ if(!archiveData)return
+ const item=archiveData[asset],series=item[metric],d=C.metrics(series)
+ const title=metric==='cap'?'Estimated market cap':'USD reference rate'
+ const display=i=>date(series[i][0]).slice(0,10)
+ $('cm').innerHTML='<div class=actions>'+archiveData.map((obj,i)=>'<button id="asset'+i+'" class="'+(asset===i?'active':'')+'">'+obj.symbol+'</button>').join('')+'</div>'+
+ '<div class=actions>'+btn('cap','Market cap',metric==='cap')+btn('usd','Price',metric==='usd')+'</div><h2>'+item.symbol+' · '+title+'</h2>'+
+ chart([series.map(x=>x[1])],display(0)+' → '+display(series.length-1)+' · '+series.length+' '+'observations',[[d.peak,0,'P'],[d.trough,0,'D']])+
+ '<div class=stats>'+stat('Max DD',pct(-d.dd))+stat('P · USD',fmt(series[d.peak][1],12))+stat('D · USD',fmt(series[d.trough][1],12))+'</div>'+
+ '<label id=cmdate></label><input id=cmindex type=range min=0 max="'+(series.length-1)+'" value="0" aria-label="History">'+
+ '<p>'+'Separate history viewer. Excluded from trading results. Missing observations are skipped.'+'</p>'+
+ '<small><a target=_blank rel=noopener href="https://github.com/coinmetrics/data/blob/master/csv/'+item.symbol.toLowerCase()+'.csv">Coin Metrics, Inc.</a><a target=_blank rel=noopener href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>'+'Selected columns, rounded values. Noncommercial use only.'+'</small>'
+ $('cmindex').oninput=()=>{const i=+$('cmindex').value;$('cmdate').textContent=display(i)+' · '+fmt(series[i][1],12)+' USD'}
+ $('cmindex').oninput()
+ archiveData.forEach((obj,i)=>$('asset'+i).onclick=()=>{asset=i;importPanel()})
+ for(const mode of ['cap','usd'])$(mode).onclick=()=>{metric=mode;importPanel()}
+}
+let market=0,start=0,end=markets[0].rows.length-1,dd=25
+function graveView(){
+ const m=markets[market],rows=m.rows
+ $('view').innerHTML=intro('Graveyard','Three fictional scenarios for practice. Load local files to study history.')+
+ '<section class=panel id=imports></section>'+
+ '<div class=actions>'+markets.map((x,i)=>'<button id="m'+i+'" class="'+(market===i?'active':'')+'">'+x.symbol+'</button>').join('')+'</div>'+
+ '<section class=panel><div class=row><h2>'+m.symbol+' / USDT</h2><span class=tag>'+m.venue+' · '+m.interval+' · UTC</span></div><p>'+(market===3?'User CSV. Exports include imported values.':'SIMULATION · fictional dates and prices.')+'</p>'+
+ '<div id=history></div><label><span id=candleLabel></span><input type=range id=candle min=0 value=0></label><div class=actions>'+btn('entry','Start here')+btn('peakStart','Start at archive peak')+'</div><div class=pair><label><span id=fromLabel></span><input type=range id=from min=0 max="'+(rows.length-2)+'" value="'+start+'"></label><label><span id=toLabel></span><input type=range id=to min=1 max="'+(rows.length-1)+'" value="'+end+'"></label></div><div class=row><label>'+'Drop from peak (%)'+' <input type=number id=threshold step=1 min=1 max=100 value="'+dd+'"></label>'+btn('full','Full range')+'</div><div id=stats></div><div class=actions>'+btn('csv','CSV')+btn('exportRule','Backtest .ritel')+btn('jump','Replay selection',true)+'</div></section>'
+ importPanel()
+ markets.forEach((m,i)=>$('m'+i).onclick=()=>{market=i;start=0;end=m.rows.length-1;render()})
+ function refresh(){
+  const s=C.backtest(m,start,end,dd),r=s.rows
+  $('fromLabel').textContent='Start '+date(r[0][0])
+  $('toLabel').textContent='End '+date(r.at(-1)[0])
+  $('history').innerHTML=chart([r.map(x=>x[1]/1e8)],r.length+' '+'closes · peak P / trough D',[[s.peak,0,'P'],[s.trough,0,'D']])+
+    '<div class=stats>'+stat('Max DD',pct(-s.dd))+stat('P · USDT',fmt(r[s.peak][1]/1e8,8))+stat('D · USDT',fmt(r[s.trough][1]/1e8,8))+'</div><small>P '+date(r[s.peak][0])+' → D '+date(r[s.trough][0])+' UTC</small>'
+  const cursor=$('candle')
+  cursor.min=start;cursor.max=end;cursor.value=Math.min(end,Math.max(start,Number(cursor.value)))
+  cursor.oninput=()=>{
+   const i=Number(cursor.value)
+   $('candleLabel').textContent='#'+i+' · '+date(rows[i][0])+' · '+fmt(rows[i][1]/1e8,8)+' USDT'
+   $('entry').disabled=i>=end
+  }
+  cursor.oninput()
+  $('stats').innerHTML='<div class=stats>'+stat('Rule',pct(s.net))+stat('HODL',pct(s.hold))+'</div><p>'+(s.signal===null?'No signal before the end.':'Signal at '+date(r[s.signal][0])+'. Sell at the next close '+date(r[s.i][0])+' UTC.')+'</p><small>'+'Enter at the first close. All prices are closes, excluding intraday highs and lows.'+'</small>'
+  $('csv').onclick=()=>save(m.symbol+'.csv','close_utc,close_usdt\n'+r.map(x=>new Date(x[0]*1000).toISOString()+','+(x[1]/1e8).toFixed(8)).join('\n'),'text/csv')
+  $('exportRule').onclick=()=>save(m.symbol+'.ritel',s.src)
+ }
+ $('entry').onclick=()=>{start=+$('candle').value;render()}
+ $('peakStart').onclick=()=>{start=Math.min(rows.length-2,C.metrics(rows).top);end=rows.length-1;render()}
+ $('from').oninput=()=>{start=Math.min(+$('from').value,end-1);$('from').value=start;refresh()}
+ $('to').oninput=()=>{end=Math.max(+$('to').value,start+1);$('to').value=end;refresh()}
+ $('threshold').onchange=()=>{dd=Math.max(1,Math.min(100,Math.round(+$('threshold').value||25)));$('threshold').value=dd;refresh()}
+ $('full').onclick=()=>{start=0;end=m.rows.length-1;render()}
+ $('jump').onclick=()=>{tab=2;round={index:market,offset:start,size:end-start+1,step:0,chosen:null,known:true};render()}
+ refresh()
+}
+let round=null
+function randomRound(){
+ const index=Math.floor(Math.random()*3),size=24
+ return {index,offset:Math.floor(Math.random()*(markets[index].rows.length-size+1)),size,step:0,chosen:null,known:false}
+}
+function timeView(){
+ if(!round)round=randomRound()
+ const r=round,done=r.chosen!==null,m=markets[r.index],last=r.size-1
+ const series=C.hidden(r.index,r.offset,r.size,done?last:r.step)
+ const note=done||r.known?m.symbol+' / USDT · '+m.venue+' · '+m.interval+' · '+date(m.rows[r.offset][0])+' UTC':'Synthetic simulation · identity hidden'
+ $('view').innerHTML=intro('Time Machine','Start at index 100. Hold to reveal one more close. Sell locks the decision at the next close.')+
+ '<section class=panel><span class=tag>'+note+'</span>'+chart([series],'Index relative to entry',done?[[r.chosen,0,'EXIT']]:[[r.step,0,'NOW']],r.size)+
+ '<div class=stats>'+stat('Step',(done?last:r.step)+' / '+last)+stat('Index',fmt(series.at(-1)))+'</div>'+
+ (done?'<div class=stats>'+stat('Your return',pct(series[r.chosen]/100-1))+stat('HODL',pct(series.at(-1)/100-1))+'</div><p>'+'Exited at '+date(m.rows[r.offset+r.chosen][0])+' UTC · '+fmt(m.rows[r.offset+r.chosen][1]/1e8,8)+' USDT</p><small>'+'Period end '+date(m.rows[r.offset+last][0])+' UTC</small>':'')+
+ '<div class=actions>'+(done?'':btn('step','Hold +1',true)+btn('exit','Sell next')+btn('hodl','Hold to end'))+btn('next','Shuffle 24 bars')+'</div></section>'
+ function finish(i){
+  if(r.chosen!==null)return
+  r.chosen=i
+  const all=C.hidden(r.index,r.offset,r.size,last)
+  record([{mode:'time',at:i,last,ret:all[i]/100-1,hold:all[last]/100-1}])
+  render()
+ }
+ if(!done){
+  $('step').onclick=()=>{r.step++;if(r.step===last)finish(last);else render()}
+  $('exit').onclick=()=>finish(r.step+1)
+  $('hodl').onclick=()=>finish(last)
+ }
+ $('next').onclick=()=>{round=randomRound();render()}
+}
+function dnaView(){
+ const p=C.profile(state.log)
+ const label={pending:'Collect 3 outcomes',holder:'Diamond Hands',runner:'Quick Exit',flex:'Switch Player'}[p.style]
+ const bar=(name,n)=>'<div class=row><span>'+name+'</span><b>'+n+' / '+p.n+'</b></div><div class=bar><div style="width:'+100*n/(p.n||1)+'%"></div></div>'
+ $('view').innerHTML=intro('Ritel DNA','Play style comes from your local simulation history. No wallet tracking or personality testing.')+
+ '<section class=panel><span class=tag>PLAY STYLE</span><h2>'+label+'</h2>'+bar('Early exits',p.early)+bar('Beat HODL',p.better)+bar('Trailed HODL',p.worse)+bar('Positive outcomes',p.positive)+'<p>'+'Each duel records 3 paths for player A. Time Machine records one completed round. Up to 300 latest outcomes.'+'</p><small>'+'Minimum 3 results. Early exits ≤25% mean Diamond Hands, ≥75% Quick Exit, otherwise Switch Player.'+'</small><div class=actions>'+btn('goArena','Arena')+btn('goWrap','Wrapped')+'</div></section>'
+ $('goArena').onclick=()=>{tab=0;render()};$('goWrap').onclick=()=>{tab=4;render()}
+}
+function wrapView(){
+ const p=C.profile(state.log),n=state.done.length
+ const rows=[['Simulated outcomes',p.n],['Beat HODL',p.better],['Early exits',p.early],['Academy',n+' / 8']]
+ $('view').innerHTML=intro('Wrapped','Your local recap includes retries. Save a vertical card to share yourself.')+'<canvas id=card width=1080 height=1350 role=img aria-label="'+rows.map(x=>x.join(' ')).join(', ')+'"></canvas><div class=actions>'+btn('png','Save PNG',true)+btn('txt','Text version')+'</div>'
+ const canvas=$('card'),ctx=canvas.getContext('2d')
+ const draw=(s,x,y,size,color)=>{ctx.fillStyle=color;ctx.font='bold '+size+'px monospace';ctx.fillText(s,x,y,940)}
+ const lime='#c2f681',purple='#d0abff',white='#f5f5eb'
+ ctx.fillStyle='#101615';ctx.fillRect(0,0,1080,1350)
+ draw('ritel_',68,130,88,lime);draw('WRAPPED / 04',690,115,39,purple)
+ draw('Decision log',68,280,86,white)
+ draw('LOCAL SIMULATION',72,355,35,purple)
+ const recent=state.log.slice(-24)
+ for(let i=0;i<24;i++){const d=recent[i];ctx.fillStyle=!d?'#283530':d.ret>d.hold+1e-9?lime:d.ret<d.hold-1e-9?'#ff996f':purple;ctx.fillRect(72+39*i,425,29,100)}
+ draw('Last 24 vs HODL  green +  violet =  orange −',72,585,30,white)
+ rows.forEach(([key,v],i)=>{draw(key,72,730+i*133,48,white);draw(String(v),808,730+i*133,55,lime)})
+ draw('Up to 300 results  /  No real profit',72,1280,33,purple)
+ $('png').onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='Ritel-Wrapped.png';a.click()}
+ $('txt').onclick=()=>save('Wrapped.txt','ritel_ / '+'Local simulation'+'\n'+rows.map(x=>x.join(' ')).join('\n'))
+}
+let lesson=0
+const drafts=C.lessons.map(x=>x[0])
+function academyView(){
+ const goals=[
+ 'Print gm with shill. Put text inside double quotes.',
+ 'Keep n = 3. Print twice its value with *.',
+ 'Change the token quantity to reach 2 SOL at 0.5 SOL per token.',
+ 'Read the last price. Indexing starts at zero.',
+ 'Print the step number when a 25% dip occurs. Replace open.',
+ 'Use fork to drop the price from 2 SOL to 0.5 SOL.',
+ 'Measure the maximum drawdown with maxDD in basis points.',
+ 'Use buy to purchase 4 $RITEL at 0.5 SOL per token. Assign the new portfolio to w before printing cash(w).']
+ const [initial,example,target]=C.lessons[lesson]
+ $('view').innerHTML=intro('Academy','Learn by editing small programs.')+
+ '<div class=row><select id=pick aria-label="Lesson">'+C.lessons.map((x,i)=>'<option value="'+i+'">'+(state.done.includes(i)?'✓ ':'')+(i+1)+' · '+x[3]+'</option>').join('')+'</select><strong id=score>'+state.done.length+' / 8</strong></div>'+
+ '<section class=panel><h2>'+goals[lesson]+'</h2><p>Target → <code>'+target+'</code></p><textarea id=editor aria-label="Ritel" spellcheck=false autocapitalize=off></textarea><div class=actions>'+btn('run','Run test',true)+'<button id=stop disabled>Stop</button>'+btn('reset','Reset')+btn('save','↓ .ritel')+btn('nextLesson','Next')+'</div><pre id=out role=status></pre><details><summary>'+'Show solution'+'</summary><pre>'+esc(example)+'</pre></details></section>'
+ $('pick').value=lesson
+ $('pick').onchange=()=>{lesson=+$('pick').value;render()}
+ $('editor').value=drafts[lesson]
+ $('editor').oninput=()=>{editorJob.stop();drafts[lesson]=$('editor').value;$('out').textContent=''}
+ $('reset').onclick=()=>{editorJob.stop();drafts[lesson]=initial;render()}
+ $('save').onclick=()=>save('Academy-'+(lesson+1)+'.ritel',drafts[lesson])
+ $('nextLesson').onclick=()=>{lesson=(lesson+1)%8;render()}
+ $('run').onclick=()=>{
+  $('out').textContent='Running…'
+  editorJob.run({mode:'grade',lesson,source:drafts[lesson]},({result,error})=>{
+   if(error){$('out').textContent=error;return}
+   const {actual,pass}=result
+   if(pass&&!state.done.includes(lesson)){state.done.push(lesson);persist();$('score').textContent=state.done.length+' / 8'}
+   $('out').textContent=(pass?'✓ Passed':'Check target and required syntax.')+'\n'+actual
+  })
+ }
+}
+render()
+</script></html>
